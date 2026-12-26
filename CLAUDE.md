@@ -14,6 +14,7 @@ js/technique.js     Neulonta / Virkkaus -valitsin (`technique`, muisti selaimess
 js/tracker.js       Neulo: lataus, rajaus, seuranta, näppäinkomennot
 js/tracker-session.js  Neulo: muisti (kuva, rajaus, nykyinen kerros) IndexedDB:ssä
 js/tracker-radial.js   Neulo: keskeltä ulospäin -seuranta (ympyrä/neliö, kerrosrajat, SVG-korostus)
+js/calib-view.js    Neulo: rajausnäkymän zoom ja siirto (napit, nipistys, Ctrl + rulla)
 js/calculator.js    Suunnittele: älykäs laskin
 js/editor.js        Suunnittele: kaavioeditori (canvas, värit, maalaus, täyttö, kumoa)
 js/chart-file.js    kaavion automaattinen tallennus selaimeen, vienti/tuonti (.json) ja PNG

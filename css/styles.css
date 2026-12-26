@@ -209,6 +209,7 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 /* ── Calibration panel ── */
 .calib-panel {
   display: none;
+  position: relative;
   flex-direction: column;
   height: calc(100vh - var(--header-h, 52px));
 }
@@ -252,17 +253,30 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
   flex: 1;
   overflow: auto;
   background: #2e2e2e;
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  padding: 1.25rem;
+  padding: 1.25rem 1.25rem 4.5rem;   /* bottom: room below the image for .calib-zoom */
+  touch-action: none;                /* moving and zooming: calib-view.js */
 }
 
+/* As wide as the image; centred when it is narrower than the area */
 .calib-img-wrap {
   position: relative;
-  display: inline-block;
-  flex-shrink: 0;
+  width: max-content;
+  margin: 0 auto;
 }
+
+.calib-zoom {
+  position: absolute;
+  right: 1.25rem; bottom: 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.35rem;
+  background: white;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.35);
+}
+.calib-zoom button:disabled { opacity: 0.4; cursor: default; }
+@media (pointer: coarse) { .calib-zoom .btn-zoom { min-width: 44px; min-height: 44px; } }
 
 #calibImg {
   display: block;
@@ -280,23 +294,38 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
   pointer-events: all;
 }
 
+/* A handle is an invisible grab area (--hs) with a small visible square in the middle.
+   The edge handles are as long as the edge, so an edge can be grabbed anywhere when the
+   image is zoomed. --room (tracker.js) makes the areas smaller in a small box. */
+.sel-rect { --hs: min(20px, var(--room, 20px)); --mark: 11px; }
+@media (pointer: coarse) { .sel-rect { --hs: min(44px, var(--room, 44px)); --mark: 18px; } }
 .sel-handle {
+  --out: calc(var(--hs) / -2 - 1px);     /* centred on the 2 px border */
   position: absolute;
-  width: 11px;
-  height: 11px;
+  width: var(--hs);
+  height: var(--hs);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: all;
+  touch-action: none;
+}
+.sel-handle::after {
+  content: '';
+  width: var(--mark); height: var(--mark);
+  box-sizing: border-box;
   background: white;
   border: 2px solid #4fc3f7;
   border-radius: 2px;
-  pointer-events: all;
 }
-.sel-handle[data-dir="nw"] { top: -6px;  left: -6px;               cursor: nw-resize; }
-.sel-handle[data-dir="n"]  { top: -6px;  left: calc(50% - 6px);    cursor: n-resize;  }
-.sel-handle[data-dir="ne"] { top: -6px;  right: -6px;              cursor: ne-resize; }
-.sel-handle[data-dir="e"]  { top: calc(50% - 6px); right: -6px;    cursor: e-resize;  }
-.sel-handle[data-dir="se"] { bottom: -6px; right: -6px;            cursor: se-resize; }
-.sel-handle[data-dir="s"]  { bottom: -6px; left: calc(50% - 6px);  cursor: s-resize;  }
-.sel-handle[data-dir="sw"] { bottom: -6px; left: -6px;             cursor: sw-resize; }
-.sel-handle[data-dir="w"]  { top: calc(50% - 6px); left: -6px;     cursor: w-resize;  }
+.sel-handle[data-dir="n"], .sel-handle[data-dir="s"] { left: 0; width: 100%; cursor: ns-resize; }
+.sel-handle[data-dir="e"], .sel-handle[data-dir="w"] { top: 0; height: 100%; cursor: ew-resize; }
+.sel-handle[data-dir^="n"] { top: var(--out); }
+.sel-handle[data-dir^="s"] { bottom: var(--out); }
+.sel-handle[data-dir$="w"] { left: var(--out); }
+.sel-handle[data-dir$="e"] { right: var(--out); }
+.sel-handle[data-dir="nw"], .sel-handle[data-dir="se"] { z-index: 1; cursor: nwse-resize; }
+.sel-handle[data-dir="ne"], .sel-handle[data-dir="sw"] { z-index: 1; cursor: nesw-resize; }
 
 .row-dividers {
   position: absolute;

@@ -103,15 +103,6 @@ function loadForCalibration() {
   reader.readAsDataURL(file);
 }
 
-function fitCalibImage() {
-  const container = document.querySelector('.calib-image-area');
-  const calibImgEl = document.getElementById('calibImg');
-  const available = container.clientWidth - 40;
-  const scale = Math.min(1, available / calibImgEl.naturalWidth);
-  calibImgEl.style.width  = Math.round(calibImgEl.naturalWidth  * scale) + 'px';
-  calibImgEl.style.height = Math.round(calibImgEl.naturalHeight * scale) + 'px';
-}
-
 // ── Calibration rect init ────────────────────────────────────────────────
 function initSelRect() {
   const calibImgEl = document.getElementById('calibImg');
@@ -128,6 +119,8 @@ function applySelRect() {
   el.style.top    = selRectPos.y + 'px';
   el.style.width  = selRectPos.w + 'px';
   el.style.height = selRectPos.h + 'px';
+  // Handles shrink with a small box so that they do not cover each other
+  el.style.setProperty('--room', Math.max(16, Math.floor(Math.min(selRectPos.w, selRectPos.h) / 3)) + 'px');
   updateDividers();
 }
 
@@ -158,38 +151,22 @@ function updateDividers() {
     return { w: el.clientWidth, h: el.clientHeight };
   };
 
-  function startDrag(e, type, dir) {
-    const pt = eventPoint(e);
-    dragState = { type, dir, startX: pt.x, startY: pt.y, orig: {...selRectPos} };
+  const rectEl = document.getElementById('selRect');
+  rectEl.addEventListener('pointerdown', e => {
+    if (e.button !== 0) return;
+    const dir = e.target.dataset.dir;          // a handle; otherwise the box itself is moved
+    dragState = {
+      id: e.pointerId, type: dir ? 'resize' : 'move', dir, time: Date.now(),
+      startX: e.clientX, startY: e.clientY, orig: {...selRectPos},
+    };
+    rectEl.setPointerCapture(e.pointerId);
     e.preventDefault();
-  }
-
-  document.getElementById('selRect').addEventListener('mousedown', e => {
-    if (e.target.classList.contains('sel-handle')) return;
-    startDrag(e, 'move', null);
-  });
-  document.getElementById('selRect').addEventListener('touchstart', e => {
-    if (e.target.classList.contains('sel-handle')) return;
-    startDrag(e, 'move', null);
-  }, {passive: false});
-
-  document.querySelectorAll('.sel-handle').forEach(h => {
-    h.addEventListener('mousedown', e => {
-      e.stopPropagation();
-      startDrag(e, 'resize', h.dataset.dir);
-    });
-    h.addEventListener('touchstart', e => {
-      e.stopPropagation();
-      startDrag(e, 'resize', h.dataset.dir);
-    }, {passive: false});
   });
 
   function onMove(e) {
-    if (!dragState) return;
-    e.preventDefault();
-    const pt  = eventPoint(e);
-    const dx  = pt.x - dragState.startX;
-    const dy  = pt.y - dragState.startY;
+    if (!dragState || e.pointerId !== dragState.id) return;
+    const dx  = e.clientX - dragState.startX;
+    const dy  = e.clientY - dragState.startY;
     const bounds = getImgSize();
     const MIN = 30;
 
@@ -201,8 +178,9 @@ function updateDividers() {
       const dir = dragState.dir;
       if (dir.includes('e')) w = Math.max(MIN, w + dx);
       if (dir.includes('s')) h = Math.max(MIN, h + dy);
-      if (dir.includes('w')) { x += dx; w = Math.max(MIN, w - dx); }
-      if (dir.includes('n')) { y += dy; h = Math.max(MIN, h - dy); }
+      // The opposite edge stays where it is, also at the smallest size
+      if (dir.includes('w')) { const right  = x + w; w = Math.max(MIN, w - dx); x = right - w; }
+      if (dir.includes('n')) { const bottom = y + h; h = Math.max(MIN, h - dy); y = bottom - h; }
       // Clamp within image
       if (x < 0)          { w += x; x = 0; }
       if (y < 0)          { h += y; y = 0; }
@@ -213,20 +191,28 @@ function updateDividers() {
     applySelRect();
   }
 
-  function onEnd() {
-    if (dragState) saveCalibDraft();
+  function onEnd(e) {
+    if (!dragState || e.pointerId !== dragState.id) return;
     dragState = null;
+    saveCalibDraft();
   }
 
-  document.addEventListener('mousemove', onMove);
-  document.addEventListener('mouseup',   onEnd);
-  document.addEventListener('touchmove', onMove, {passive: false});
-  document.addEventListener('touchend',  onEnd);
+  rectEl.addEventListener('pointermove', onMove);
+  rectEl.addEventListener('pointerup', onEnd);
+  rectEl.addEventListener('pointercancel', onEnd);
 })();
 
-function eventPoint(e) {
-  if (e.touches && e.touches.length) return { x: e.touches[0].clientX, y: e.touches[0].clientY };
-  return { x: e.clientX, y: e.clientY };
+// A second finger means zooming, not dragging: a drag that has just begun is taken back
+function cancelCalibDrag() {
+  if (dragState) {
+    if (Date.now() - dragState.time < 300) { selRectPos = dragState.orig; applySelRect(); }
+    dragState = null;
+  }
+  if (radialDrag) {
+    if (Date.now() - radialDrag.time < 300) { radialGeom = radialDrag.orig; drawRadialCalib(); }
+    radialDrag = null;
+  }
+  saveCalibDraft();
 }
 
 // ── Calibration → Knitting ───────────────────────────────────────────────
@@ -307,6 +293,9 @@ function backToCalib() {
   if (trackMode === 'radial') { backToRadialCalib(); return; }
   document.getElementById('viewer').style.display   = 'none';
   document.getElementById('calibPanel').style.display = 'flex';
+  // Lay out from the confirmed area: after a reload the image has not been sized yet
+  fitCalibImage();
+  if (calibData) applySelRectFractions(calibData); else initSelRect();
   saveTrackerSession({ stage: 'calib', draft: selRectFractions() });
 }
 
@@ -517,6 +506,12 @@ document.getElementById('imageInput').addEventListener('change', e => {
 document.addEventListener('keydown', e => {
   if (activeTab !== 'knit') return;
   if (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+  if (document.getElementById('calibPanel').style.display === 'flex') {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === '+' || e.key === '=') stepCalibZoom(1);
+    else if (e.key === '-') stepCalibZoom(-1);
+    return;
+  }
   switch (e.key) {
     case 'ArrowRight': case 'ArrowDown': case ' ':
       e.preventDefault(); nextRow(); break;

@@ -199,14 +199,18 @@ function drawRadialCalib() {
   for (let i = 1; i < g.bounds.length; i++) minGap = Math.min(minGap, g.bounds[i] - g.bounds[i - 1]);
   const spacing = R * minGap;
   const showInner = spacing >= RADIAL_HANDLE_MIN_SPACING;
+  // Finger-sized hit areas on touch screens when there is room for them
+  const touch = window.matchMedia('(pointer: coarse)').matches;
+  const big = touch && (!showInner || spacing >= 40) ? 44 : 32;
   document.querySelectorAll('#radialHandles .radial-handle').forEach(h => {
     const kind = h.dataset.kind, k = Number(h.dataset.k);
     if (kind === 'center') {
+      h.style.setProperty('--hs', big + 'px');
       h.style.left = cx + 'px'; h.style.top = cy + 'px';
     } else {
       h.hidden = h.classList.contains('inner') && !showInner;
       // Thin rings get smaller hit areas so neighbouring handles do not overlap
-      if (h.classList.contains('inner')) h.style.setProperty('--hs', Math.min(32, Math.floor(spacing)) + 'px');
+      h.style.setProperty('--hs', (h.classList.contains('inner') ? Math.min(big, Math.floor(spacing)) : big) + 'px');
       h.style.left = (cx + R * g.bounds[k]) + 'px';
       h.style.top = cy + 'px';
     }
@@ -215,7 +219,7 @@ function drawRadialCalib() {
 
 function onRadialHandleDown(e) {
   const h = e.currentTarget;
-  radialDrag = { kind: h.dataset.kind, k: Number(h.dataset.k), id: e.pointerId };
+  radialDrag = { kind: h.dataset.kind, k: Number(h.dataset.k), id: e.pointerId, time: Date.now(), orig: cloneRadialGeom(radialGeom) };
   h.setPointerCapture(e.pointerId);
   e.preventDefault();
 }
