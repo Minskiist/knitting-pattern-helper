@@ -11,6 +11,8 @@ let imageDataUrl = null;   // data URL stored for canvas drawing
 let calibData    = null;   // {xFrac, yFrac, wFrac, hFrac} fractions of natural image
 let cachedImg    = null;   // offscreen Image for canvas draw
 let trackMode    = 'grid'; // 'grid' (rows × stitches) | 'radial' (rings from the centre, see tracker-radial.js)
+let trackConstruction = 'round'; // 'round' (all rows right to left) | 'flat' (every other row left to right)
+let trackSource  = 'file';  // 'file' (uploaded image, calibrated) | 'editor' (drawn in the chart editor, no calibration)
 
 // Calibration drag state
 let selRectPos = {x: 0, y: 0, w: 100, h: 100}; // px relative to calibImg
@@ -44,6 +46,15 @@ function setDirection(dir) {
   document.getElementById('btnTopDown').classList.toggle('active',  dir === 'top-down');
 }
 
+// ── Work method (suljettuna / tasona) ───────────────────────────────────
+// Decides the reading direction shown while tracking (see updateReadDir)
+function setTrackConstruction(c) {
+  trackConstruction = c === 'flat' ? 'flat' : 'round';
+  document.getElementById('btnConstrRound').classList.toggle('active', trackConstruction === 'round');
+  document.getElementById('btnConstrFlat').classList.toggle('active',  trackConstruction === 'flat');
+  if (document.getElementById('viewer').style.display === 'flex') updateRowInfo();
+}
+
 // ── Setup → Calibration ──────────────────────────────────────────────────
 function loadForCalibration() {
   const file = document.getElementById('imageInput').files[0];
@@ -52,6 +63,7 @@ function loadForCalibration() {
   const reader = new FileReader();
   reader.onload = e => {
     imageDataUrl = e.target.result;
+    setTrackSource('file');
 
     // Pre-cache image for canvas drawing
     cachedImg = new Image();
@@ -78,6 +90,7 @@ function loadForCalibration() {
           image: imageDataUrl, fileName: file.name, direction,
           mode: trackMode, shape: radialShape, radial: null,
           radialDraft: trackMode === 'radial' ? cloneRadialGeom(radialGeom) : null,
+          source: 'file', construction: trackConstruction,
           calib: null, draft: trackMode === 'radial' ? null : selRectFractions(), currentRow: 0, stage: 'calib',
           rows: Math.max(1, parseInt(document.getElementById('calibRowCount').value) || 20),
           cols: Math.max(1, parseInt(document.getElementById('calibColCount').value) || 10),
@@ -231,11 +244,32 @@ function startKnitting() {
   };
   const newRows = Math.max(1, parseInt(document.getElementById('calibRowCount').value) || 20);
   // Recalibrating the same chart keeps your place; a new chart starts from row 1
-  const keepRow = trackerSession && trackerSession.stage === 'calib' && trackerSession.calib;
-  currentRow = keepRow ? Math.min(currentRow, newRows - 1) : 0;
-  totalRows  = newRows;
-  totalCols  = Math.max(1, parseInt(document.getElementById('calibColCount').value) || 10);
-  saveTrackerSession({ mode: 'grid', radial: null, radialDraft: null, calib: calibData, draft: null, rows: totalRows, cols: totalCols, currentRow, stage: 'knit' });
+  const keepRow = !!(trackerSession && trackerSession.stage === 'calib' && trackerSession.calib);
+  enterGridTracking({
+    calib: calibData,
+    rows: newRows,
+    cols: Math.max(1, parseInt(document.getElementById('calibColCount').value) || 10),
+    keepRow,
+    session: { source: 'file', construction: trackConstruction },
+  });
+}
+
+// Shows the image in the tracker, row by row. imageDataUrl / cachedImg must already be set.
+// Used both after calibrating an uploaded image and for a chart drawn in the editor.
+// opts: { calib: {xFrac,yFrac,wFrac,hFrac}, rows, cols, keepRow, session: extra fields to store }
+function enterGridTracking(opts) {
+  trackMode  = 'grid';
+  radialGeom = null;
+  calibData  = opts.calib;
+  currentRow = opts.keepRow ? Math.min(currentRow, opts.rows - 1) : 0;
+  totalRows  = opts.rows;
+  totalCols  = opts.cols;
+  setTrackSource((opts.session && opts.session.source) || 'file');
+  saveTrackerSession({
+    ...(opts.session || {}),
+    mode: 'grid', radial: null, radialDraft: null, calib: calibData, draft: null,
+    rows: totalRows, cols: totalCols, currentRow, stage: 'knit',
+  });
 
   chartImg.src      = imageDataUrl;
   chartImgSharp.src = imageDataUrl;
@@ -251,6 +285,12 @@ function startKnitting() {
   } else {
     chartImg.onload = go;
   }
+}
+
+// A chart drawn in the editor has no calibration step, so "Recalibrate" is hidden
+function setTrackSource(src) {
+  trackSource = src === 'editor' ? 'editor' : 'file';
+  document.getElementById('btnRecalibrate').hidden = trackSource === 'editor';
 }
 
 // ── Back navigation ───────────────────────────────────────────────────────
@@ -334,6 +374,22 @@ function updateRowInfo() {
   progressFill.style.width = (currentRow / Math.max(totalRows - 1, 1) * 100) + '%';
   btnPrev.disabled = currentRow === 0;
   btnNext.disabled = currentRow === totalRows - 1;
+  updateReadDir();
+}
+
+// Reading direction of the active row. In the round every row is read right to left;
+// flat (back and forth) alternates: odd rows right to left, even rows left to right.
+function rowReadsRightToLeft(rowIdx) {
+  return trackConstruction !== 'flat' || rowIdx % 2 === 0;   // rowIdx 0 = first row worked
+}
+
+function updateReadDir() {
+  const el = document.getElementById('readDir');
+  el.hidden = trackMode === 'radial';
+  if (el.hidden) return;
+  const rtl = rowReadsRightToLeft(currentRow);
+  el.textContent = rtl ? t('readRtl') : t('readLtr');
+  el.dataset.dir = rtl ? 'rtl' : 'ltr';
 }
 
 // ── Zoom canvas ───────────────────────────────────────────────────────────

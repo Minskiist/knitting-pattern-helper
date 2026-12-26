@@ -16,6 +16,8 @@
 //   radial: {cx, cy, r, bounds} | null,           // radial only: confirmed rings, see tracker-radial.js
 //   radialDraft: {cx, cy, r, bounds} | null,      // radial only: rings while calibrating
 //   (radial: rows = number of rings, cols is not used)
+//   source: "file" | "editor",                    // missing = "file"; editor = drawn in the chart editor (no calibration)
+//   construction: "round" | "flat",               // missing = "round"; decides the reading-direction arrow
 //   currentRow: 0,
 //   stage: "setup" | "calib" | "knit"
 // }
@@ -113,6 +115,8 @@ async function resumeTrackerSession(s) {
   cachedImg = new Image();
   cachedImg.src = imageDataUrl;
   setDirection(s.direction === 'top-down' ? 'top-down' : 'bottom-up');
+  setTrackConstruction(s.construction);
+  setTrackSource(s.source);
   trackMode = s.mode === 'radial' ? 'radial' : 'grid';
   radialShape = s.shape === 'square' ? 'square' : 'circle';
   applyTrackModeUI();
