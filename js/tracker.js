@@ -10,6 +10,7 @@ let direction    = 'bottom-up';
 let imageDataUrl = null;   // data URL stored for canvas drawing
 let calibData    = null;   // {xFrac, yFrac, wFrac, hFrac} fractions of natural image
 let cachedImg    = null;   // offscreen Image for canvas draw
+let trackMode    = 'grid'; // 'grid' (rows × stitches) | 'radial' (rings from the centre, see tracker-radial.js)
 
 // Calibration drag state
 let selRectPos = {x: 0, y: 0, w: 100, h: 100}; // px relative to calibImg
@@ -65,12 +66,19 @@ function loadForCalibration() {
       // Wait one frame so clientWidth/Height are available after layout
       requestAnimationFrame(() => {
         fitCalibImage();
-        initSelRect();
-        updateDividers();
+        if (trackMode === 'radial') {
+          radialGeom = null;
+          initRadialCalib();
+        } else {
+          initSelRect();
+          updateDividers();
+        }
         calibData = null;
         saveTrackerSession({
           image: imageDataUrl, fileName: file.name, direction,
-          calib: null, draft: selRectFractions(), currentRow: 0, stage: 'calib',
+          mode: trackMode, shape: radialShape, radial: null,
+          radialDraft: trackMode === 'radial' ? cloneRadialGeom(radialGeom) : null,
+          calib: null, draft: trackMode === 'radial' ? null : selRectFractions(), currentRow: 0, stage: 'calib',
           rows: Math.max(1, parseInt(document.getElementById('calibRowCount').value) || 20),
           cols: Math.max(1, parseInt(document.getElementById('calibColCount').value) || 10),
         });
@@ -111,6 +119,7 @@ function applySelRect() {
 }
 
 function updateDividers() {
+  if (trackMode === 'radial') { radialRingCountChanged(); return; }
   const container = document.getElementById('rowDividers');
   const rows = Math.max(1, parseInt(document.getElementById('calibRowCount').value) || 20);
   const cols = Math.max(1, parseInt(document.getElementById('calibColCount').value) || 10);
@@ -209,6 +218,7 @@ function eventPoint(e) {
 
 // ── Calibration → Knitting ───────────────────────────────────────────────
 function startKnitting() {
+  if (trackMode === 'radial') { startRadialKnitting(); return; }
   const calibImgEl = document.getElementById('calibImg');
   const imgW = calibImgEl.clientWidth;
   const imgH = calibImgEl.clientHeight;
@@ -225,7 +235,7 @@ function startKnitting() {
   currentRow = keepRow ? Math.min(currentRow, newRows - 1) : 0;
   totalRows  = newRows;
   totalCols  = Math.max(1, parseInt(document.getElementById('calibColCount').value) || 10);
-  saveTrackerSession({ calib: calibData, draft: null, rows: totalRows, cols: totalCols, currentRow, stage: 'knit' });
+  saveTrackerSession({ mode: 'grid', radial: null, radialDraft: null, calib: calibData, draft: null, rows: totalRows, cols: totalCols, currentRow, stage: 'knit' });
 
   chartImg.src      = imageDataUrl;
   chartImgSharp.src = imageDataUrl;
@@ -254,6 +264,7 @@ function backToSetup() {
 }
 
 function backToCalib() {
+  if (trackMode === 'radial') { backToRadialCalib(); return; }
   document.getElementById('viewer').style.display   = 'none';
   document.getElementById('calibPanel').style.display = 'flex';
   saveTrackerSession({ stage: 'calib', draft: selRectFractions() });
@@ -286,6 +297,7 @@ function applyZoom() {
 
 // ── Row highlight ─────────────────────────────────────────────────────────
 function updateHighlight() {
+  if (trackMode === 'radial') { drawRadialRing(); updateRowInfo(); return; }
   const imgW = chartImg.clientWidth;
   const imgH = chartImg.clientHeight;
   if (!imgW || !imgH) return;
@@ -313,6 +325,11 @@ function updateHighlight() {
   // Zoomed canvas overlay on active row
   drawZoomCanvas(areaLeft, areaTop, areaW, areaH, rowTop, rowH);
 
+  updateRowInfo();
+}
+
+// Row counter, progress bar and Prev / Next buttons (shared by both tracking styles)
+function updateRowInfo() {
   rowInfo.textContent      = `${t('row')} ${currentRow + 1} / ${totalRows}`;
   progressFill.style.width = (currentRow / Math.max(totalRows - 1, 1) * 100) + '%';
   btnPrev.disabled = currentRow === 0;
@@ -420,6 +437,7 @@ function prevRow() {
 }
 
 function scrollToRow() {
+  if (trackMode === 'radial') return;   // the whole chart stays in place; pan it yourself when zoomed in
   const container = document.getElementById('imageContainer');
   const imgH    = chartImg.clientHeight;
   const areaTop = (calibData ? calibData.yFrac : 0) * imgH;

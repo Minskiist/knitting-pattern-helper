@@ -70,6 +70,19 @@ const I18N = {
     recalibrate: 'Rajaa uudelleen',
     changeChart: 'Vaihda kaavio',
     chartAlt: 'Neulekaavio',
+    trackModeLabel: 'Seurannan muoto',
+    modeGrid: 'Ruudukko',
+    modeRadial: 'Keskeltä ulospäin',
+    shapeLabel: 'Kaavion muoto',
+    shapeCircle: 'Ympyrä',
+    shapeSquare: 'Neliö',
+    radialEven: 'Jaa tasan',
+    radial1: 'Vedä keskipiste kaavion keskelle',
+    radial2: 'Vedä uloimman kerroksen pistettä, kunnes ääriviiva osuu viimeisen kerroksen reunaan',
+    radial3: 'Anna kerrosten määrä. Kerrokset jaetaan tasan, ja yksittäisen kerroksen rajaa voi vetää',
+    radialCenterHandle: 'Keskipiste',
+    radialOuterHandle: 'Uloimman kerroksen reuna',
+    radialRingHandle: 'Kerroksen {n} reuna',
     prev: '← Edellinen',
     next: 'Seuraava →',
     calcTitle: 'Älykäs laskin',
@@ -182,6 +195,19 @@ const I18N = {
     recalibrate: 'Recalibrate',
     changeChart: 'Change chart',
     chartAlt: 'Knitting chart',
+    trackModeLabel: 'Tracking style',
+    modeGrid: 'Grid',
+    modeRadial: 'From the centre out',
+    shapeLabel: 'Chart shape',
+    shapeCircle: 'Circle',
+    shapeSquare: 'Square',
+    radialEven: 'Split evenly',
+    radial1: 'Drag the centre marker to the middle of the chart',
+    radial2: 'Drag the outer handle until the outline meets the edge of the last round',
+    radial3: 'Enter the number of rounds. Rounds are split evenly; drag a ring handle if one is taller or shorter',
+    radialCenterHandle: 'Centre',
+    radialOuterHandle: 'Edge of the outermost round',
+    radialRingHandle: 'Edge of round {n}',
     prev: '← Prev',
     next: 'Next →',
     calcTitle: 'Smart calculator',
@@ -276,6 +302,7 @@ function applyTranslations() {
   updateEditorUI();
   if (document.getElementById('viewer').style.display === 'flex') updateHighlight();
   updateResumeButton();
+  if (typeof refreshRadialLabels === 'function') refreshRadialLabels();
 }
 
 

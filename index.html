@@ -57,6 +57,22 @@
   </div>
 
   <div class="field">
+    <label data-i18n="trackModeLabel">Tracking style</label>
+    <div class="toggle-group">
+      <button type="button" class="toggle-btn active" id="btnModeGrid"   onclick="setTrackMode('grid')"   data-i18n="modeGrid">Grid</button>
+      <button type="button" class="toggle-btn"        id="btnModeRadial" onclick="setTrackMode('radial')" data-i18n="modeRadial">From the centre out</button>
+    </div>
+  </div>
+
+  <div class="field" id="radialShapeField" hidden>
+    <label data-i18n="shapeLabel">Chart shape</label>
+    <div class="toggle-group">
+      <button type="button" class="toggle-btn active" id="btnShapeCircle" onclick="setRadialShape('circle')" data-i18n="shapeCircle">Circle</button>
+      <button type="button" class="toggle-btn"        id="btnShapeSquare" onclick="setRadialShape('square')" data-i18n="shapeSquare">Square</button>
+    </div>
+  </div>
+
+  <div class="field" id="directionField">
     <label data-i18n="rowDirection">Row direction</label>
     <div class="toggle-group">
       <button class="toggle-btn active" id="btnBottomUp" onclick="setDirection('bottom-up')" data-i18n="bottomUp">Bottom to top (standard)</button>
@@ -75,17 +91,24 @@
       <label for="calibRowCount" data-i18n="rowsLabel">Rows:</label>
       <input type="number" id="calibRowCount" min="1" max="999" value="20" oninput="updateDividers(); saveCalibDraft()">
     </div>
-    <div class="calib-field">
+    <div class="calib-field" id="calibColField">
       <label for="calibColCount" data-i18n="stitchesLabel">Stitches:</label>
       <input type="number" id="calibColCount" min="1" max="999" value="10" oninput="updateDividers(); saveCalibDraft()">
     </div>
     <div class="calib-actions">
+      <button class="btn-small" id="radialEvenBtn" onclick="radialEvenSplit()" data-i18n="radialEven" hidden>Split evenly</button>
       <button class="btn-small" onclick="backToSetup()" data-i18n="back">← Back</button>
       <button class="btn-primary-sm" onclick="startKnitting()" data-i18n="startKnitting">Start Knitting →</button>
     </div>
   </div>
   <div class="calib-instructions">
-    <div class="calib-steps">
+    <div class="calib-steps" id="calibStepsRadial" hidden>
+      <span class="calib-step"><span class="calib-step-num">1</span><span data-i18n="radial1">Drag the centre marker to the middle of the chart</span></span>
+      <span class="calib-step"><span class="calib-step-num">2</span><span data-i18n="radial2">Drag the outer handle until the outline meets the edge of the last round</span></span>
+      <span class="calib-step"><span class="calib-step-num">3</span><span data-i18n="radial3">Enter the number of rounds. Drag a ring handle if a round is taller or shorter</span></span>
+      <span class="calib-step"><span class="calib-step-num">4</span><span data-i18n-html="calib4">Click <strong>Start Knitting</strong> when you're ready!</span></span>
+    </div>
+    <div class="calib-steps" id="calibStepsGrid">
       <span class="calib-step"><span class="calib-step-num">1</span><span data-i18n="calib1">Drag the blue box to cover the chart area</span></span>
       <span class="calib-step"><span class="calib-step-num">2</span><span data-i18n="calib2">Resize with the corner &amp; edge handles until it fits precisely</span></span>
       <span class="calib-step"><span class="calib-step-num">3</span><span data-i18n="calib3">Enter your row count and stitch count</span></span>
@@ -105,6 +128,10 @@
         <div class="sel-handle" data-dir="sw"></div>
         <div class="sel-handle" data-dir="w"></div>
         <div class="row-dividers" id="rowDividers"></div>
+      </div>
+      <div class="radial-calib" id="radialCalib" hidden>
+        <svg id="radialCalibSvg" aria-hidden="true"></svg>
+        <div id="radialHandles"></div>
       </div>
     </div>
   </div>
@@ -133,6 +160,7 @@
       <img id="chartImgSharp" alt="">
       <div class="highlight" id="highlight"></div>
       <canvas id="zoomCanvas"></canvas>
+      <svg id="radialView" class="radial-view" aria-hidden="true"></svg>
     </div>
   </div>
 
@@ -293,6 +321,7 @@
 <script src="js/technique.js"></script>
 <script src="js/tracker.js"></script>
 <script src="js/tracker-session.js"></script>
+<script src="js/tracker-radial.js"></script>
 <script src="js/calculator.js"></script>
 <script src="js/editor.js"></script>
 <script src="js/chart-file.js"></script>
