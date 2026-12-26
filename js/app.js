@@ -32,6 +32,9 @@ window.addEventListener('resize', updateHeaderHeight);
 
 // ── Start ───────────────────────────────────────────────────────────────────
 lang = detectLanguage();
+technique = detectTechnique();
+editor.technique = technique;   // a restored chart (below) overrides this with its own
+updateTechniqueUI();
 restoreCalcState();
 applyTranslations();
 restoreAutosave();

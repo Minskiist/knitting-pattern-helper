@@ -99,13 +99,13 @@ function createGrid(cols, rows, opts = {}) {
 }
 
 function createGridFromInputs() {
-  createGrid(document.getElementById('edCols').value, document.getElementById('edRows').value);
+  createGrid(document.getElementById('edCols').value, document.getElementById('edRows').value, { technique, construction: knitMethod });
 }
 
 // Called from the calculator's "Tee kaavio" button
 function makeChartFromCalculator() {
   if (chosenSt == null || chosenRow == null) return;
-  if (createGrid(chosenSt, chosenRow)) {
+  if (createGrid(chosenSt, chosenRow, { technique, construction: knitMethod })) {
     document.getElementById('editorPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 }

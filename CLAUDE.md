@@ -4,12 +4,13 @@
 Neulekaavioiden seuranta- ja (tulevaisuudessa) suunnittelutyökalu. Tekijä Minna Purkunen on kokenut neuloja, joten neulontaan liittyvät tiedot tulevat häneltä. Kysy, jos neulontakäytäntö on epäselvä, äläkä arvaa.
 
 ## Tekninen rakenne
-Kaksi välilehteä: **Neulo** (valmiin kaavion seuranta) ja **Suunnittele** (laskin ja kaavioeditori).
+Kaksi välilehteä: **Neulo** (valmiin kaavion seuranta) ja **Suunnittele** (laskin ja kaavioeditori). Otsikon valitsin **Neulonta / Virkkaus** (`technique`) vaihtaa tekstit; välilehtiä ei tuplata tekniikoille.
 
 ```
 index.html          HTML-rakenne (ei tyylejä eikä skriptejä)
 css/styles.css      kaikki tyylit
 js/i18n.js          I18N-sanakirja (FI + EN), t(), kielivalinta
+js/technique.js     Neulonta / Virkkaus -valitsin (`technique`, muisti selaimessa)
 js/tracker.js       Neulo: lataus, rajaus, seuranta, näppäinkomennot
 js/tracker-session.js  Neulo: muisti (kuva, rajaus, nykyinen kerros) IndexedDB:ssä
 js/calculator.js    Suunnittele: älykäs laskin
@@ -38,5 +39,5 @@ js/app.js           välilehdet ja käynnistys (ladataan viimeisenä)
 - Yksi ominaisuus kerrallaan. Viittaa issueen commit-viestissä (esim. `Closes #1`).
 - Ennen kuin ilmoitat valmiiksi: testaa, että seuranta-tila toimii yhä (kuvan lataus → rajaus → neulominen).
 - Tarkista myös, ettei sivulle synny vaakavieritystä (puhelin ~375 px ja leveä näyttö), ja että molemmat kielet toimivat.
-- Uudet tekstit lisätään `I18N`-sanakirjaan molemmille kielille, ei suoraan HTML:ään.
+- Uudet tekstit lisätään `I18N`-sanakirjaan molemmille kielille, ei suoraan HTML:ään. Jos teksti on eri virkkauksessa, lisää virkkausversio samannimisellä avaimella ja päätteellä `_crochet` (esim. `startKnitting_crochet`); `t()` valitsee sen kun `technique === 'crochet'`. Neutraali teksti (esim. *kerros*, *lukusuunta*) ei tarvitse versiota.
 - Käyttöliittymä on kaksikielinen (FI / EN). Suomenkielinen termistö: *kerros* (ei rivi), *suljettuna / tasona*, *kuviokerta*.

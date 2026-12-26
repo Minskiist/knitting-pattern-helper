@@ -105,6 +105,7 @@ function loadChart(chart) {
   buildPalette();
   updateEditorUI();
   drawEditor();
+  setTechnique(chart.technique, { fromChart: true });   // selector follows the chart
 }
 
 // ── Autosave (this browser only) ────────────────────────────────────────────
