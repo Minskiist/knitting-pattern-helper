@@ -80,6 +80,14 @@
     </div>
   </div>
 
+  <div class="field" id="constructionField">
+    <label data-i18n="constructionLabel">Work method</label>
+    <div class="toggle-group">
+      <button class="toggle-btn active" id="btnConstrRound" onclick="setTrackConstruction('round')" data-i18n="methodRound">Suljettuna</button>
+      <button class="toggle-btn"        id="btnConstrFlat"  onclick="setTrackConstruction('flat')"  data-i18n="methodFlat">Tasona</button>
+    </div>
+  </div>
+
   <button class="btn-primary" onclick="loadForCalibration()" data-i18n="nextCalib">Next: Set chart area →</button>
   <button type="button" class="btn-small resume-btn" id="resumeBtn" onclick="resumeFromButton()" hidden></button>
 </div>
@@ -150,7 +158,7 @@
       <div class="progress-fill" id="progressFill" style="width:0%"></div>
     </div>
     <div class="toolbar-sep"></div>
-    <button class="btn-small" onclick="backToCalib()" data-i18n="recalibrate">Recalibrate</button>
+    <button class="btn-small" id="btnRecalibrate" onclick="backToCalib()" data-i18n="recalibrate">Recalibrate</button>
     <button class="btn-small" onclick="backToSetup()" data-i18n="changeChart">Change chart</button>
   </div>
 
@@ -165,6 +173,7 @@
   </div>
 
   <div class="nav-bar">
+    <div class="read-dir" id="readDir" aria-live="polite"></div>
     <button class="btn-nav" id="btnPrev" onclick="prevRow()" data-i18n="prev">← Prev</button>
     <button class="btn-nav" id="btnNext" onclick="nextRow()" data-i18n="next">Next →</button>
   </div>
@@ -308,6 +317,7 @@
     <div class="ed-file">
       <span class="ed-save-status" id="edSaveStatus" aria-live="polite"></span>
       <div class="ed-file-actions">
+        <button type="button" class="btn-primary-sm" id="edTrackBtn" onclick="trackEditorChart()" data-i18n="edTrack">Neulo tämä →</button>
         <button type="button" class="btn-small" onclick="exportChartFile()" data-i18n="edSaveFile">Tallenna tiedostoksi</button>
         <button type="button" class="btn-small" onclick="exportChartPng()" data-i18n="edSavePng">Lataa kuvana (PNG)</button>
       </div>
@@ -325,6 +335,7 @@
 <script src="js/calculator.js"></script>
 <script src="js/editor.js"></script>
 <script src="js/chart-file.js"></script>
+<script src="js/editor-track.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

@@ -90,6 +90,7 @@ function applyTrackModeUI() {
   setOn('btnShapeSquare', radialShape === 'square');
   document.getElementById('radialShapeField').hidden = !radial;
   document.getElementById('directionField').hidden = radial;
+  document.getElementById('constructionField').hidden = radial;   // rings are always worked outwards
   document.getElementById('calibColField').hidden = radial;
   document.getElementById('radialEvenBtn').hidden = !radial;
   document.getElementById('calibStepsRadial').hidden = !radial;

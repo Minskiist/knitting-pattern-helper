@@ -704,3 +704,19 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 @media (max-width: 600px) {
   .calib-step { white-space: normal; }
 }
+
+/* ── Reading direction while tracking ── */
+.nav-bar { flex-wrap: wrap; row-gap: 0.4rem; }
+.read-dir {
+  order: -1;
+  width: 100%;
+  text-align: center;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #7a4f73;
+}
+.read-dir[hidden] { display: none; }
+@media (max-width: 420px) {
+  .nav-bar { column-gap: 0.75rem; }
+  .btn-nav { padding-left: 1.2rem; padding-right: 1.2rem; min-width: 0; }
+}
