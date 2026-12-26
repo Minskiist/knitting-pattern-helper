@@ -142,6 +142,12 @@ async function resumeTrackerSession(s) {
       radialGeom = validRadialGeom(g) ? cloneRadialGeom(g) : null;
       if (radialGeom) document.getElementById('calibRowCount').value = radialGeom.bounds.length;
     }
+    // Recalibrating an already confirmed chart: keep the saved place so that
+    // reloading and pressing Start does not send you back to the first row / ring
+    const confirmedRows = trackMode === 'radial'
+      ? (validRadialGeom(s.radial) ? s.radial.bounds.length : 0)
+      : (s.calib ? Math.max(1, s.rows || 20) : 0);
+    if (confirmedRows) currentRow = Math.min(Math.max(0, s.currentRow || 0), confirmedRows - 1);
     document.getElementById('viewer').style.display = 'none';
     document.getElementById('calibPanel').style.display = 'flex';
   }
