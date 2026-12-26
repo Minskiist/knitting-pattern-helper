@@ -19,6 +19,9 @@ js/editor.js        Suunnittele: kaavioeditori (canvas, värit, maalaus, täytt�
 js/editor-view.js   Suunnittele: editorin zoom, siirto ja näkyvän osan piirto
 js/chart-file.js    kaavion automaattinen tallennus selaimeen, vienti/tuonti (.json) ja PNG
 js/editor-track.js  Suunnittele → Neulo: editorin kaavio kuvaksi ja suoraan seurantaan ilman rajausta
+js/quantize.js      kuva → ruudukko ja muutama väri (Lab, k-means), puhtaita funktioita
+js/chart-rules.js   värisäännöt: värejä / kerros, langanjuoksut, irtoruutujen siistintä, validateChart()
+js/image-chart.js   Suunnittele: kuvasta kaavioksi (lataus, rajaus, asetukset, esikatselu)
 js/app.js           välilehdet ja käynnistys (ladataan viimeisenä)
 ```
 
@@ -29,6 +32,7 @@ js/app.js           välilehdet ja käynnistys (ladataan viimeisenä)
 - Editorin data: `editor.cells[kerros * silmukat + silmukka]`, jossa silmukka 0 on **oikeanpuoleisin** ja kerros 0 **alin**. Piirrettäessä koordinaatit käännetään.
 - Editorin ruudut voivat olla suorakulmaisia: `editor.cellAspect` on ruudun korkeus / leveys (oletus 1, johdetaan neuletiheydestä: silmukkaa / kerrosta per 10 cm). Piirrä ja osoita ruudut `cellHeight(cs)`-funktion kautta, älä oleta neliötä.
 - Editorin canvas on vain näkyvän alueen kokoinen (`js/editor-view.js`). Muunna osoittimen paikka `cellAt(e)`- tai `chartPoint()`-funktiolla, älä canvasin koosta. `drawEditor()` = koko tai kaavio muuttui, `renderEditorView()` = pelkkä uudelleenpiirto. Zoom ei tallennu kaaviotiedostoon.
+- Kuvasta kaavioksi: silmukkamäärä annetaan, ja kerrosmäärä lasketaan rajauksen muodosta ja laskimen tiheydestä, jotta kuva ei veny. Tekniikan oletusrajat ovat `CHART_RULES`-taulukossa. Tulos avataan editoriin `loadChart()`-funktiolla.
 - Paletti on `editor.palette` (`[{hex, name}]`, 2–36 väriä). `PALETTE` on vain oletuspaletti. Käytä `paletteLabel(i)` värin nimeen.
 - `editor.technique` (`knit` / `crochet`) ja `editor.construction` (`round` suljettuna / `flat` tasona) kuuluvat kaavioon ja tallentuvat tiedostoon.
 - Kaaviotiedoston muoto on kuvattu `js/chart-file.js`:n alussa (nyt versio 2, versio 1 luetaan edelleen). Jos muoto muuttuu, nosta `version`-numeroa ja pidä vanhojen tiedostojen avaus toimivana.

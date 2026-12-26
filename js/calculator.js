@@ -77,6 +77,7 @@ function updateCalculator() {
     out('calcOptions').hidden = true;
     chosenSt = chosenRow = null;
     if (typeof updateEditorUI === 'function') updateEditorUI();
+    if (typeof refreshImageChart === 'function') refreshImageChart();
     saveCalcState();
     return;
   }
@@ -101,6 +102,7 @@ function updateCalculator() {
   out('calcRealSize').textContent = `${fmtCm(stitches / (stG / 10))} × ${fmtCm(rows / (rowG / 10))} cm`;
   out('calcTotal').innerHTML = t('calcTotal').replace('{n}', `<strong>${fmtInt(stitches * rows)}</strong>`);
   if (typeof updateEditorUI === 'function') updateEditorUI();
+  if (typeof refreshImageChart === 'function') refreshImageChart();
   saveCalcState();
 }
 

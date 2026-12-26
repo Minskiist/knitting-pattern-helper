@@ -1,6 +1,6 @@
 # Backlog
 
-Ominaisuudet toteutusjärjestyksessä. Jokaisesta tehdään oma GitHub Issue ja oma haara (`feature/...`, `fix/...` tai `refactor/...`). Valmiit: älykäs laskin (#1, #8, #11), kaavioeditori (#2, #19), tallennus (#20, #24), välilehdet (#13), kielivalinta (#6), Neulo-muisti (#27), Neulonta / Virkkaus -valitsin (#41), editorista seurantaan (#5) ja editorin zoom (#4, osa).
+Ominaisuudet toteutusjärjestyksessä. Jokaisesta tehdään oma GitHub Issue ja oma haara (`feature/...`, `fix/...` tai `refactor/...`). Valmiit: älykäs laskin (#1, #8, #11), kaavioeditori (#2, #19), tallennus (#20, #24), välilehdet (#13), kielivalinta (#6), Neulo-muisti (#27), Neulonta / Virkkaus -valitsin (#41), editorista seurantaan (#5), editorin zoom (#4, osa) ja kuvasta kaavioksi (#29, MVP).
 
 ## Päätökset
 
@@ -101,6 +101,7 @@ Kuvasta syntyvät kaaviot voivat olla jopa 300 × 300 ruutua, ja nykyinen pienin
 - Siistintä: irtopikselien poisto.
 - Esikatselu ennen luontia. Varoitus, jos silmukkamäärä on liian pieni yksityiskohdille tai säännöt rikkoutuvat.
 - Tulos aukeaa editoriin. Neulonta ja virkkaus toimivat.
+- Tehty ennen vaihetta 4: ruudun muoto tulee laskimen tiheydestä. Rajaus on omassa tiedostossaan `js/image-chart.js`, ei `js/rect-select.js`:ssä.
 
 ### 6. Sääntötarkistus editorissa — `feature/editorin-saantotarkistus`
 `validateChart()` myös käsin muokatulle kaaviolle: korostaa kerrokset, joissa on liikaa värejä tai liian pitkiä langanjuoksuja.
