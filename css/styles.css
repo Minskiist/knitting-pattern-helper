@@ -241,7 +241,7 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 }
 .calib-field input:focus { outline: none; border-color: #7a4f73; }
 
-.calib-actions { display: flex; gap: 0.5rem; }
+.calib-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 
 .calib-image-area {
   flex: 1;
@@ -327,6 +327,7 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
   gap: 1.25rem;
   flex-wrap: wrap;
   flex: 1;
+  min-width: 0;
 }
 .calib-step {
   display: flex;
@@ -644,4 +645,57 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
   padding: 0.6rem 0.85rem;
   white-space: normal;
   text-align: center;
+}
+
+/* ── Radial tracking (from the centre out) ── */
+.radial-calib {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.radial-calib svg {
+  position: absolute;
+  left: 0; top: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+.radial-handle {
+  --hs: 32px;                      /* hit area; big enough for a finger, smaller for thin rings */
+  position: absolute;
+  width: var(--hs); height: var(--hs);
+  margin: calc(var(--hs) / -2) 0 0 calc(var(--hs) / -2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: all;
+  touch-action: none;
+  cursor: grab;
+}
+.radial-handle::after {
+  content: '';
+  width: 14px; height: 14px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  background: white;
+  border: 2px solid #4fc3f7;
+}
+.radial-handle.outer::after  { width: 18px; height: 18px; background: #ffd54f; border-color: #4fc3f7; }
+.radial-handle.center::after { width: 18px; height: 18px; background: #4fc3f7; border-color: white; }
+.radial-handle:active { cursor: grabbing; }
+
+.radial-view {
+  position: absolute;
+  left: 0; top: 0;
+  display: none;
+  pointer-events: none;
+}
+.image-wrapper.radial .radial-view { display: block; }
+.image-wrapper.radial #chartImg { filter: none; }
+.image-wrapper.radial #chartImgSharp,
+.image-wrapper.radial .highlight,
+.image-wrapper.radial #zoomCanvas { display: none !important; }
+
+/* Phones: let the calibration steps wrap instead of widening the page */
+@media (max-width: 600px) {
+  .calib-step { white-space: normal; }
 }

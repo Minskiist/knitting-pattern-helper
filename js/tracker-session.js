@@ -11,6 +11,11 @@
 //   rows: 20, cols: 10,
 //   calib: {xFrac, yFrac, wFrac, hFrac} | null,   // confirmed chart area
 //   draft: {xFrac, yFrac, wFrac, hFrac} | null,   // blue box while calibrating
+//   mode: "grid" | "radial",                      // missing = "grid" (older sessions)
+//   shape: "circle" | "square",                   // radial only
+//   radial: {cx, cy, r, bounds} | null,           // radial only: confirmed rings, see tracker-radial.js
+//   radialDraft: {cx, cy, r, bounds} | null,      // radial only: rings while calibrating
+//   (radial: rows = number of rings, cols is not used)
 //   currentRow: 0,
 //   stage: "setup" | "calib" | "knit"
 // }
@@ -86,6 +91,7 @@ function applySelRectFractions(f) {
 
 function saveCalibDraft() {
   if (!trackerSession || trackerSession.stage !== 'calib') return;
+  if (trackMode === 'radial') { saveRadialDraft(); return; }
   saveTrackerSession({
     draft: selRectFractions(),
     rows: Math.max(1, parseInt(document.getElementById('calibRowCount').value) || 20),
@@ -107,6 +113,9 @@ async function resumeTrackerSession(s) {
   cachedImg = new Image();
   cachedImg.src = imageDataUrl;
   setDirection(s.direction === 'top-down' ? 'top-down' : 'bottom-up');
+  trackMode = s.mode === 'radial' ? 'radial' : 'grid';
+  radialShape = s.shape === 'square' ? 'square' : 'circle';
+  applyTrackModeUI();
   document.getElementById('calibRowCount').value = s.rows || 20;
   document.getElementById('calibColCount').value = s.cols || 10;
   const nameEl = document.getElementById('fileName');
@@ -117,15 +126,22 @@ async function resumeTrackerSession(s) {
   document.getElementById('setupPanel').style.display = 'none';
   await loadImageInto(document.getElementById('calibImg'), imageDataUrl);
 
-  if (s.stage === 'knit' && s.calib) {
-    calibData  = s.calib;
-    totalRows  = Math.max(1, s.rows || 20);
+  const radialKnit = trackMode === 'radial' && validRadialGeom(s.radial);
+  if (s.stage === 'knit' && (s.calib || radialKnit)) {
+    calibData  = radialKnit ? null : s.calib;
+    radialGeom = radialKnit ? cloneRadialGeom(s.radial) : null;
+    totalRows  = radialKnit ? radialGeom.bounds.length : Math.max(1, s.rows || 20);
     totalCols  = Math.max(1, s.cols || 10);
     currentRow = Math.min(Math.max(0, s.currentRow || 0), totalRows - 1);
     await Promise.all([loadImageInto(chartImg, imageDataUrl), loadImageInto(chartImgSharp, imageDataUrl)]);
     document.getElementById('calibPanel').style.display = 'none';
     document.getElementById('viewer').style.display = 'flex';
   } else {
+    if (trackMode === 'radial') {
+      const g = validRadialGeom(s.radialDraft) ? s.radialDraft : s.radial;
+      radialGeom = validRadialGeom(g) ? cloneRadialGeom(g) : null;
+      if (radialGeom) document.getElementById('calibRowCount').value = radialGeom.bounds.length;
+    }
     document.getElementById('viewer').style.display = 'none';
     document.getElementById('calibPanel').style.display = 'flex';
   }
@@ -144,8 +160,12 @@ function refreshTrackerView() {
       requestAnimationFrame(scrollToRow);
     } else if (calibOn) {
       fitCalibImage();
-      const f = (trackerSession && (trackerSession.draft || trackerSession.calib));
-      if (f) applySelRectFractions(f); else initSelRect();
+      if (trackMode === 'radial') {
+        refreshRadialCalib();
+      } else {
+        const f = (trackerSession && (trackerSession.draft || trackerSession.calib));
+        if (f) applySelRectFractions(f); else initSelRect();
+      }
     }
     return;
   }
@@ -163,7 +183,7 @@ function updateResumeButton() {
 function resumeFromButton() {
   const s = trackerSession;
   if (!s || !s.image) return;
-  saveTrackerSession({ stage: s.calib ? 'knit' : 'calib' });
+  saveTrackerSession({ stage: (s.calib || s.radial) ? 'knit' : 'calib' });
   resumeTrackerSession(trackerSession);
 }
 

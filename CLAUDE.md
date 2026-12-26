@@ -12,6 +12,7 @@ css/styles.css      kaikki tyylit
 js/i18n.js          I18N-sanakirja (FI + EN), t(), kielivalinta
 js/tracker.js       Neulo: lataus, rajaus, seuranta, näppäinkomennot
 js/tracker-session.js  Neulo: muisti (kuva, rajaus, nykyinen kerros) IndexedDB:ssä
+js/tracker-radial.js   Neulo: keskeltä ulospäin -seuranta (ympyrä/neliö, kerrosrajat, SVG-korostus)
 js/calculator.js    Suunnittele: älykäs laskin
 js/editor.js        Suunnittele: kaavioeditori (canvas, värit, maalaus, täyttö, kumoa)
 js/chart-file.js    kaavion automaattinen tallennus selaimeen, vienti/tuonti (.json) ja PNG
@@ -20,6 +21,7 @@ js/app.js           välilehdet ja käynnistys (ladataan viimeisenä)
 
 - Vanilla JS tavallisina `<script>`-tiedostoina (ei moduuleja, ei frameworkeja, ei build-vaihetta). Tiedostot jakavat globaalit muuttujat, joten latausjärjestys `index.html`:ssä on tärkeä.
 - Uusi iso osa saa oman tiedostonsa `js/`-kansioon.
+- Neulon seurantatila on `trackMode` (`grid` ruudukko / `radial` keskeltä ulospäin). Säteittäisessä tilassa geometria on `radialGeom` (`cx, cy, r` kuvan osuuksina, `bounds` = kerrosrajat osuuksina r:stä); kerros 1 on keskimmäinen. Tallennuksessa `mode`, `shape`, `radial`, `radialDraft`; puuttuva `mode` tulkitaan ruudukoksi.
 - Editorin data: `editor.cells[kerros * silmukat + silmukka]`, jossa silmukka 0 on **oikeanpuoleisin** ja kerros 0 **alin**. Piirrettäessä koordinaatit käännetään.
 - Editorin ruudut voivat olla suorakulmaisia: `editor.cellAspect` on ruudun korkeus / leveys (oletus 1, johdetaan neuletiheydestä: silmukkaa / kerrosta per 10 cm). Piirrä ja osoita ruudut `cellHeight(cs)`-funktion kautta, älä oleta neliötä.
 - Paletti on `editor.palette` (`[{hex, name}]`, 2–36 väriä). `PALETTE` on vain oletuspaletti. Käytä `paletteLabel(i)` värin nimeen.
