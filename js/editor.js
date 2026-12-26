@@ -17,6 +17,23 @@ const PALETTE = [
   { key: 'colGreen',     hex: '#2f8f46' },
 ];
 
+// PALETTE is only the default palette. The chart's actual palette lives in
+// editor.palette: [{ hex, name }]. `name` is null for the default colours,
+// whose label comes from the I18N key (see paletteLabel).
+const MAX_PALETTE = 36;   // one base36 digit per cell in the chart file
+
+function defaultPalette() {
+  return PALETTE.map(p => ({ hex: p.hex, name: null }));
+}
+
+function paletteLabel(i) {
+  const p = editor.palette[i];
+  if (!p) return '';
+  if (p.name) return p.name;
+  const def = PALETTE.find(d => d.hex === p.hex);
+  return def ? t(def.key) : p.hex;
+}
+
 const EDITOR_MAX = 300;   // max stitches / rows
 const HISTORY_MAX = 50;   // undo steps
 
@@ -25,12 +42,21 @@ const editor = {
   cols: 0,
   rows: 0,
   cells: null,      // Uint8Array
+  palette: defaultPalette(),
+  cellAspect: 1,    // cell height / cell width (= stitches per 10 cm / rows per 10 cm)
+  technique: 'knit',      // 'knit' | 'crochet'
+  construction: 'round',  // 'round' (in the round) | 'flat' (back and forth)
   tool: 'paint',    // 'paint' | 'fill'
   color: 3,         // black
   history: [],
-  cell: 20,         // px per cell (computed)
+  cell: 20,         // px per cell width (computed)
   painting: false,
 };
+
+// Cell height in px for a given cell width (cells may be rectangular)
+function cellHeight(cs) {
+  return Math.max(1, Math.round(cs * editor.cellAspect));
+}
 
 const edCanvas = document.getElementById('edCanvas');
 const edCtx = edCanvas.getContext('2d');
@@ -50,13 +76,18 @@ function editorHasDrawing() {
 }
 
 // Creates an empty grid. Asks before throwing away an existing drawing.
-function createGrid(cols, rows) {
+// opts.cellAspect / technique / construction override the current settings
+// (a new grid is square unless told otherwise).
+function createGrid(cols, rows, opts = {}) {
   cols = clampSize(cols); rows = clampSize(rows);
   if (!cols || !rows) return false;
   if (editorHasDrawing() && !confirm(t('edConfirmReplace'))) return false;
   editor.cols = cols;
   editor.rows = rows;
   editor.cells = new Uint8Array(cols * rows);
+  editor.cellAspect = opts.cellAspect || 1;
+  if (opts.technique) editor.technique = opts.technique;
+  if (opts.construction) editor.construction = opts.construction;
   editor.history = [];
   document.getElementById('edCols').value = cols;
   document.getElementById('edRows').value = rows;
@@ -89,7 +120,7 @@ function computeCellSize() {
 function drawEditor() {
   if (!editor.cells) return;
   const cs = editor.cell = computeCellSize();
-  const W = editor.cols * cs + ED_NUM_RIGHT, H = editor.rows * cs + ED_NUM_BOTTOM;
+  const W = editor.cols * cs + ED_NUM_RIGHT, H = editor.rows * cellHeight(cs) + ED_NUM_BOTTOM;
   const dpr = window.devicePixelRatio || 1;
   edCanvas.width = W * dpr;
   edCanvas.height = H * dpr;
@@ -102,16 +133,18 @@ function drawEditor() {
 }
 
 // Draws the chart (cells, grid lines, numbers) with its top-left corner at 0,0.
+// `cs` is the cell width in px; the cell height follows editor.cellAspect.
 // Shared by the on-screen editor and the PNG export.
 function renderChart(ctx, cs) {
-  const { cols, rows, cells } = editor;
-  const gw = cols * cs, gh = rows * cs;
+  const { cols, rows, cells, palette } = editor;
+  const ch = cellHeight(cs);
+  const gw = cols * cs, gh = rows * ch;
 
   // Cells
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++) {
-      ctx.fillStyle = PALETTE[cells[r * cols + c]].hex;
-      ctx.fillRect((cols - 1 - c) * cs, (rows - 1 - r) * cs, cs, cs);
+      ctx.fillStyle = palette[cells[r * cols + c]].hex;
+      ctx.fillRect((cols - 1 - c) * cs, (rows - 1 - r) * ch, cs, ch);
     }
   }
 
@@ -123,25 +156,26 @@ function renderChart(ctx, cs) {
     ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, gh); ctx.stroke();
   }
   for (let i = 0; i <= rows; i++) {
-    const y = gh - i * cs + 0.5;
+    const y = gh - i * ch + 0.5;
     ctx.strokeStyle = i % 10 === 0 ? '#555' : '#bdb3bb';
     ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(gw, y); ctx.stroke();
   }
 
   // Numbers: rows on the right (bottom → top), stitches below (right → left)
-  const every = cs >= 18 ? 1 : 5;
-  const show = (n, max) => n === 1 || n === max || n % every === 0;
+  const everyCol = cs >= 18 ? 1 : 5;
+  const everyRow = ch >= 18 ? 1 : 5;
+  const show = (n, max, every) => n === 1 || n === max || n % every === 0;
   ctx.fillStyle = '#6b5568';
-  ctx.font = `${Math.min(11, Math.max(9, cs - 8))}px system-ui, sans-serif`;
+  ctx.font = `${Math.min(11, Math.max(9, Math.min(cs, ch) - 8))}px system-ui, sans-serif`;
   ctx.textBaseline = 'middle';
   ctx.textAlign = 'left';
   for (let r = 1; r <= rows; r++) {
-    if (show(r, rows)) ctx.fillText(String(r), gw + 5, gh - (r - 0.5) * cs);
+    if (show(r, rows, everyRow)) ctx.fillText(String(r), gw + 5, gh - (r - 0.5) * ch);
   }
   ctx.textAlign = 'center';
   ctx.textBaseline = 'top';
   for (let c = 1; c <= cols; c++) {
-    if (show(c, cols)) ctx.fillText(String(c), gw - (c - 0.5) * cs, gh + 5);
+    if (show(c, cols, everyCol)) ctx.fillText(String(c), gw - (c - 0.5) * cs, gh + 5);
   }
 }
 
@@ -149,8 +183,8 @@ function renderChart(ctx, cs) {
 function cellAt(e) {
   const rect = edCanvas.getBoundingClientRect();
   const x = e.clientX - rect.left, y = e.clientY - rect.top;
-  const cs = editor.cell;
-  const colFromLeft = Math.floor(x / cs), rowFromTop = Math.floor(y / cs);
+  const cs = editor.cell, ch = cellHeight(cs);
+  const colFromLeft = Math.floor(x / cs), rowFromTop = Math.floor(y / ch);
   if (colFromLeft < 0 || colFromLeft >= editor.cols || rowFromTop < 0 || rowFromTop >= editor.rows) return null;
   return { c: editor.cols - 1 - colFromLeft, r: editor.rows - 1 - rowFromTop };
 }
@@ -258,7 +292,7 @@ function updateCellInfo(pos) {
 function buildPalette() {
   const wrap = document.getElementById('edPalette');
   wrap.innerHTML = '';
-  PALETTE.forEach((p, i) => {
+  editor.palette.forEach((p, i) => {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'swatch';
@@ -277,8 +311,8 @@ function updateEditorUI() {
     const on = i === editor.color;
     b.classList.toggle('selected', on);
     b.setAttribute('aria-checked', on);
-    b.title = t(PALETTE[i].key);
-    b.setAttribute('aria-label', t(PALETTE[i].key));
+    b.title = paletteLabel(i);
+    b.setAttribute('aria-label', paletteLabel(i));
   });
   document.getElementById('edToolPaint').classList.toggle('active', editor.tool === 'paint');
   document.getElementById('edToolFill').classList.toggle('active', editor.tool === 'fill');

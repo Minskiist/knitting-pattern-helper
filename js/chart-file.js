@@ -2,55 +2,107 @@
 // vienti / tuonti tiedostona (.json) ja kuvana (.png).
 // Plain script (no modules / build step). Shares globals with the other files.
 //
-// File format (version 1):
+// File format (version 2). Version 1 files are still read (see dataToChart).
 // {
-//   "app": "knitting-pattern-helper", "version": 1,
+//   "app": "knitting-pattern-helper", "version": 2,
+//   "technique": "knit" | "crochet",
+//   "construction": "round" | "flat",     // in the round / back and forth
 //   "stitches": 88, "rows": 84,
-//   "palette": ["#ffffff", ...],          // index → colour
-//   "cells": "0003...",                   // one digit per cell (palette index),
+//   "cellAspect": 0.73,                   // cell height / width (stitches per 10 cm / rows per 10 cm)
+//   "palette": [{ "hex": "#ffffff", "name": null }, ...],   // index → colour, 2–36 entries
+//   "cells": "0003...",                   // one base36 digit per cell (palette index),
 //                                         // row 1 first, each row from stitch 1 (right) to the left
 //   "savedAt": "2026-11-10T13:00:00.000Z"
 // }
+//
+// Version 1 had no technique / construction / cellAspect, and its palette was
+// always the default one. Reading a v1 file gives the default palette,
+// cellAspect 1, technique "knit" and construction "round". Writing always
+// produces version 2.
 
 const AUTOSAVE_KEY = 'kph-chart';
 const FILE_APP_ID = 'knitting-pattern-helper';
+const FILE_VERSION = 2;
+const TECHNIQUES = ['knit', 'crochet'];
+const CONSTRUCTIONS = ['round', 'flat'];
+const ASPECT_MIN = 0.25, ASPECT_MAX = 4;
 
 function chartToData() {
   return {
     app: FILE_APP_ID,
-    version: 1,
+    version: FILE_VERSION,
+    technique: editor.technique,
+    construction: editor.construction,
     stitches: editor.cols,
     rows: editor.rows,
-    palette: PALETTE.map(p => p.hex),
+    cellAspect: editor.cellAspect,
+    palette: editor.palette.map(p => ({ hex: p.hex, name: p.name || null })),
     cells: Array.from(editor.cells, v => v.toString(36)).join(''),
     savedAt: new Date().toISOString(),
   };
 }
 
-// Returns {cols, rows, cells} or null if the data is not a valid chart
+// Returns a clean palette [{hex, name}] or null if the data is not a valid palette
+function parsePalette(list) {
+  if (!Array.isArray(list) || list.length < 2 || list.length > MAX_PALETTE) return null;
+  const out = [];
+  for (const p of list) {
+    if (!p || typeof p.hex !== 'string' || !/^#[0-9a-fA-F]{6}$/.test(p.hex)) return null;
+    let name = null;
+    if (p.name != null) {
+      if (typeof p.name !== 'string') return null;
+      name = p.name.trim().slice(0, 40) || null;
+    }
+    out.push({ hex: p.hex.toLowerCase(), name });
+  }
+  return out;
+}
+
+// Returns {cols, rows, cells, palette, cellAspect, technique, construction}
+// or null if the data is not a valid chart
 function dataToChart(d) {
-  if (!d || d.app !== FILE_APP_ID || d.version !== 1) return null;
+  if (!d || d.app !== FILE_APP_ID) return null;
+  let palette, cellAspect = 1, technique = 'knit', construction = 'round';
+  if (d.version === 1) {
+    palette = defaultPalette();
+  } else if (d.version === 2) {
+    palette = parsePalette(d.palette);
+    if (!palette) return null;
+    cellAspect = d.cellAspect;
+    if (!(typeof cellAspect === 'number' && cellAspect >= ASPECT_MIN && cellAspect <= ASPECT_MAX)) return null;
+    technique = d.technique;
+    construction = d.construction;
+    if (!TECHNIQUES.includes(technique) || !CONSTRUCTIONS.includes(construction)) return null;
+  } else {
+    return null;
+  }
   const cols = clampSize(d.stitches), rows = clampSize(d.rows);
   if (!cols || !rows || cols !== d.stitches || rows !== d.rows) return null;
   if (typeof d.cells !== 'string' || d.cells.length !== cols * rows) return null;
   const cells = new Uint8Array(cols * rows);
   for (let i = 0; i < cells.length; i++) {
     const v = parseInt(d.cells[i], 36);
-    if (!(v >= 0 && v < PALETTE.length)) return null;
+    if (!(v >= 0 && v < palette.length)) return null;
     cells[i] = v;
   }
-  return { cols, rows, cells };
+  return { cols, rows, cells, palette, cellAspect, technique, construction };
 }
 
 function loadChart(chart) {
   editor.cols = chart.cols;
   editor.rows = chart.rows;
   editor.cells = chart.cells;
+  editor.palette = chart.palette.map(p => ({ ...p }));
+  editor.cellAspect = chart.cellAspect;
+  editor.technique = chart.technique;
+  editor.construction = chart.construction;
+  if (editor.color >= editor.palette.length) editor.color = editor.palette.length - 1;
   editor.history = [];
   document.getElementById('edCols').value = chart.cols;
   document.getElementById('edRows').value = chart.rows;
   document.getElementById('edWorkspace').hidden = false;
   document.getElementById('edEmpty').hidden = true;
+  buildPalette();
   updateEditorUI();
   drawEditor();
 }
@@ -136,10 +188,11 @@ function exportChartFile() {
 
 // PNG with white background and margin, cell size 20 px (smaller for huge charts)
 function chartToPngBlob() {
-  const cs = Math.max(8, Math.min(20, Math.floor(4000 / Math.max(editor.cols, editor.rows))));
+  const longest = Math.max(editor.cols, editor.rows * editor.cellAspect);
+  const cs = Math.max(8, Math.min(20, Math.floor(4000 / longest)));
   const pad = 16;
   const W = editor.cols * cs + ED_NUM_RIGHT + pad * 2;
-  const H = editor.rows * cs + ED_NUM_BOTTOM + pad * 2;
+  const H = editor.rows * cellHeight(cs) + ED_NUM_BOTTOM + pad * 2;
   const c = document.createElement('canvas');
   c.width = W; c.height = H;
   const ctx = c.getContext('2d');
