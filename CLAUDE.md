@@ -21,7 +21,10 @@ js/app.js           välilehdet ja käynnistys (ladataan viimeisenä)
 - Vanilla JS tavallisina `<script>`-tiedostoina (ei moduuleja, ei frameworkeja, ei build-vaihetta). Tiedostot jakavat globaalit muuttujat, joten latausjärjestys `index.html`:ssä on tärkeä.
 - Uusi iso osa saa oman tiedostonsa `js/`-kansioon.
 - Editorin data: `editor.cells[kerros * silmukat + silmukka]`, jossa silmukka 0 on **oikeanpuoleisin** ja kerros 0 **alin**. Piirrettäessä koordinaatit käännetään.
-- Kaaviotiedoston muoto on kuvattu `js/chart-file.js`:n alussa. Jos muoto muuttuu, nosta `version`-numeroa ja pidä vanhojen tiedostojen avaus toimivana.
+- Editorin ruudut voivat olla suorakulmaisia: `editor.cellAspect` on ruudun korkeus / leveys (oletus 1, johdetaan neuletiheydestä: silmukkaa / kerrosta per 10 cm). Piirrä ja osoita ruudut `cellHeight(cs)`-funktion kautta, älä oleta neliötä.
+- Paletti on `editor.palette` (`[{hex, name}]`, 2–36 väriä). `PALETTE` on vain oletuspaletti. Käytä `paletteLabel(i)` värin nimeen.
+- `editor.technique` (`knit` / `crochet`) ja `editor.construction` (`round` suljettuna / `flat` tasona) kuuluvat kaavioon ja tallentuvat tiedostoon.
+- Kaaviotiedoston muoto on kuvattu `js/chart-file.js`:n alussa (nyt versio 2, versio 1 luetaan edelleen). Jos muoto muuttuu, nosta `version`-numeroa ja pidä vanhojen tiedostojen avaus toimivana.
 - Julkaisu: Netlify julkaisee `main`-haaran automaattisesti, ja jokaisesta PR:stä tulee Deploy Preview.
 
 ## Neulontakäytännöt (tärkeät)
