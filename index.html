@@ -3,17 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title data-i18n="appTitle">Knitting Pattern Tracker</title>
+  <title data-i18n="appTitle">Chart Helper</title>
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
 
 <header>
-  <h1 data-i18n="appTitle">Knitting Pattern Tracker</h1>
+  <h1 data-i18n="appTitle">Chart Helper</h1>
   <nav class="tabs" role="tablist">
     <button type="button" class="tab" role="tab" id="tabBtnKnit" aria-controls="tabKnit" data-tab="knit" onclick="setTab('knit')" data-i18n="tabKnit">Neulo</button>
     <button type="button" class="tab" role="tab" id="tabBtnDesign" aria-controls="tabDesign" data-tab="design" onclick="setTab('design')" data-i18n="tabDesign">Suunnittele</button>
   </nav>
+  <div class="tech-switch" role="group" aria-label="Tekniikka / Technique">
+    <button type="button" class="tech-btn" data-technique="knit" onclick="setTechnique('knit')" data-i18n="techKnit">Neulonta</button>
+    <button type="button" class="tech-btn" data-technique="crochet" onclick="setTechnique('crochet')" data-i18n="techCrochet">Virkkaus</button>
+  </div>
   <div class="lang-switch" role="group" aria-label="Kieli / Language">
     <button type="button" class="lang-btn" data-lang="fi" onclick="setLanguage('fi')">FI</button>
     <button type="button" class="lang-btn" data-lang="en" onclick="setLanguage('en')">EN</button>
@@ -286,6 +290,7 @@
 </main>
 
 <script src="js/i18n.js"></script>
+<script src="js/technique.js"></script>
 <script src="js/tracker.js"></script>
 <script src="js/tracker-session.js"></script>
 <script src="js/calculator.js"></script>

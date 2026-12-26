@@ -31,7 +31,7 @@ header h1 { font-size: 1.3rem; }
 }
 .tab:hover { background: rgba(255,255,255,0.12); color: white; opacity: 1; }
 .tab.active { background: rgba(255,255,255,0.2); color: white; }
-.tab:focus-visible, .lang-btn:focus-visible { outline: 2px solid white; outline-offset: 2px; }
+.tab:focus-visible, .lang-btn:focus-visible, .tech-btn:focus-visible { outline: 2px solid white; outline-offset: 2px; }
 #tabDesign { padding-top: 0; }
 
 /* ── Tab intro ── */
@@ -46,17 +46,21 @@ header h1 { font-size: 1.3rem; }
 @media (max-width: 560px) {
   header { flex-wrap: wrap; row-gap: 0.5rem; }
   .tabs { order: 3; width: 100%; margin: 0; }
+  .tech-switch { order: 2; width: 100%; }
+  .tech-btn { flex: 1; }
   .tab { flex: 1; }
 }
 
-.lang-switch {
+.lang-switch,
+.tech-switch {
   display: flex;
   border: 1px solid rgba(255,255,255,0.45);
   border-radius: 8px;
   overflow: hidden;
   flex-shrink: 0;
 }
-.lang-btn {
+.lang-btn,
+.tech-btn {
   background: transparent;
   color: white;
   border-radius: 0;
@@ -64,7 +68,8 @@ header h1 { font-size: 1.3rem; }
   font-size: 0.8rem;
   letter-spacing: 0.03em;
 }
-.lang-btn.active { background: white; color: #7a4f73; opacity: 1; }
+.lang-btn.active,
+.tech-btn.active { background: white; color: #7a4f73; opacity: 1; }
 
 .visually-hidden {
   position: absolute !important;

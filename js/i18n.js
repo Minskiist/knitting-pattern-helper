@@ -5,7 +5,9 @@
 // Every visible text lives here. Add new strings to BOTH languages.
 const I18N = {
   fi: {
-    appTitle: 'Neulekaavioapuri',
+    appTitle: 'Kaavioapuri',
+    techKnit: 'Neulonta',
+    techCrochet: 'Virkkaus',
     tabKnit: 'Neulo',
     tabDesign: 'Suunnittele',
     knitIntroTitle: 'Neulo valmiista kaaviosta',
@@ -40,14 +42,14 @@ const I18N = {
     fileBaseName: 'neulekaavio',
     dismiss: 'Sulje',
     welcomeTitle: 'Tervetuloa!',
-    welcome1: 'Lataa kaavion kuva ja valitse neulontasuunta',
+    welcome1: 'Lataa kaavion kuva ja valitse lukusuunta',
     welcome2: 'Vedä sininen laatikko kaavion päälle ja anna kerrosten määrä',
     welcome3: 'Etene kerros kerrallaan napeilla Seuraava / Edellinen (tai välilyönnillä ja nuolinäppäimillä)',
     setupTitle: 'Lataa kaavio',
     chartImage: 'Kaavion kuva',
     chooseFile: 'Valitse kuva',
     noFile: 'Ei valittua kuvaa',
-    rowDirection: 'Neulontasuunta',
+    rowDirection: 'Lukusuunta',
     bottomUp: 'Alhaalta ylös (tavallinen)',
     topDown: 'Ylhäältä alas',
     nextCalib: 'Seuraavaksi: rajaa kaavio →',
@@ -100,9 +102,24 @@ const I18N = {
     fitsExactly: 'täsmää',
     plusEdge: '+ {n} reunas.',
     calcNote: 'Muista, että kirjoneule ja palmikot joustavat vähemmän kuin sileä neulos. Tee mallitilkku samalla tekniikalla, jolla aiot neuloa.',
+    // Virkkaus: nämä avaimet korvaavat saman nimiset neuletekstit (t() hakee ensin avaimen + _crochet)
+    tabKnit_crochet: 'Virkkaa',
+    knitIntroTitle_crochet: 'Virkkaa valmiista kaaviosta',
+    designIntroTitle_crochet: 'Suunnittele oma virkkauskaavio',
+    fileBaseName_crochet: 'virkkauskaavio',
+    startKnitting_crochet: 'Aloita virkkaaminen →',
+    calib4_crochet: 'Paina <strong>Aloita virkkaaminen</strong>, kun olet valmis!',
+    chartAlt_crochet: 'Virkkauskaavio',
+    calcIntro_crochet: 'Syötä tiheys ja tavoitemitat, niin laskin kertoo, montako silmukkaa ja kerrosta kaavioon tarvitaan.',
+    calcGauge_crochet: 'Tiheys',
+    calcTotal_crochet: 'Kaaviossa on noin {n} virkattavaa silmukkaa.',
+    calcMethod_crochet: 'Virkkaustapa',
+    calcNote_crochet: 'Tee mallitilkku samalla tekniikalla, jolla aiot virkata. Monivärisessä virkkauksessa tiheys voi poiketa yksivärisestä.',
   },
   en: {
-    appTitle: 'Knitting Pattern Helper',
+    appTitle: 'Chart Helper',
+    techKnit: 'Knitting',
+    techCrochet: 'Crochet',
     tabKnit: 'Knit',
     tabDesign: 'Design',
     knitIntroTitle: 'Knit from a ready-made chart',
@@ -137,14 +154,14 @@ const I18N = {
     fileBaseName: 'knitting-chart',
     dismiss: 'Dismiss',
     welcomeTitle: 'Welcome!',
-    welcome1: 'Upload your chart image and pick a row direction',
+    welcome1: 'Upload your chart image and pick a reading direction',
     welcome2: 'Drag the blue box to cover the chart area and enter your row count',
     welcome3: 'Use Next / Prev (or Space / Arrow keys) to follow along row by row',
     setupTitle: 'Set up your pattern',
     chartImage: 'Chart image',
     chooseFile: 'Choose image',
     noFile: 'No image chosen',
-    rowDirection: 'Row direction',
+    rowDirection: 'Reading direction',
     bottomUp: 'Bottom to top (standard)',
     topDown: 'Top to bottom',
     nextCalib: 'Next: Set chart area →',
@@ -197,11 +214,31 @@ const I18N = {
     fitsExactly: 'exact fit',
     plusEdge: '+ {n} edge',
     calcNote: 'Remember that colourwork and cables have less stretch than plain stockinette. Knit your swatch in the same technique you plan to use.',
+    // Crochet: these keys replace the knitting texts with the same name (t() looks up key + _crochet first)
+    tabKnit_crochet: 'Crochet',
+    knitIntroTitle_crochet: 'Crochet from a ready-made chart',
+    designIntroTitle_crochet: 'Design your own crochet chart',
+    fileBaseName_crochet: 'crochet-chart',
+    startKnitting_crochet: 'Start crocheting →',
+    calib4_crochet: 'Click <strong>Start crocheting</strong> when you\'re ready!',
+    chartAlt_crochet: 'Crochet chart',
+    calcTotal_crochet: 'This chart has about {n} stitches to crochet.',
+    calcMethod_crochet: 'Crochet method',
+    calcNote_crochet: 'Crochet your swatch in the same technique you plan to use. Multicolour crochet can have a different gauge than single-colour.',
   },
 };
 
 let lang = 'fi';
-const t = key => (I18N[lang] && I18N[lang][key]) ?? I18N.en[key] ?? key;
+// Selected technique ('knit' | 'crochet'); set by setTechnique() in technique.js
+let technique = 'knit';
+const t = key => {
+  const own = I18N[lang] || {};
+  if (technique === 'crochet') {
+    const v = own[key + '_crochet'] ?? I18N.en[key + '_crochet'];
+    if (v !== undefined) return v;
+  }
+  return own[key] ?? I18N.en[key] ?? key;
+};
 const locale = () => (lang === 'fi' ? 'fi-FI' : 'en-GB');
 
 function detectLanguage() {
