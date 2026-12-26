@@ -620,9 +620,15 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
   background: #faf7f9;
   border: 1px solid #eee2ea;
   border-radius: 8px;
-  padding: 0.5rem;
 }
-#edCanvas { display: block; touch-action: none; cursor: crosshair; }
+/* The canvas covers the visible part only and stays put while #edSizer scrolls (editor-view.js) */
+#edCanvas { display: block; position: sticky; left: 0; top: 0; touch-action: none; cursor: crosshair; }
+#edCanvas.tool-move { cursor: grab; }
+#edCanvas.panning { cursor: grabbing; }
+.ed-zoom { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin-bottom: 0.5rem; }
+.ed-zoom button:disabled { opacity: 0.4; cursor: default; }
+.ed-touch-hint { display: none; font-size: 0.82rem; color: #6b5568; }
+@media (pointer: coarse) { .ed-touch-hint { display: inline; } }
 @media (max-width: 520px) {
   .editor-panel { margin-left: 1rem; margin-right: 1rem; padding: 1.25rem; }
   .ed-actions { margin-left: 0; }
