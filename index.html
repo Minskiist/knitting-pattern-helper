@@ -300,6 +300,7 @@
       <div class="ed-tools" role="group">
         <button type="button" class="toggle-btn" id="edToolPaint" onclick="setEditorTool('paint')" data-i18n="edPaint">Maalaa</button>
         <button type="button" class="toggle-btn" id="edToolFill" onclick="setEditorTool('fill')" data-i18n="edFill">Täytä alue</button>
+        <button type="button" class="toggle-btn" id="edToolMove" onclick="setEditorTool('move')" data-i18n="edMove">Siirrä</button>
       </div>
       <div class="ed-palette" id="edPalette" role="radiogroup"></div>
       <div class="ed-actions">
@@ -311,8 +312,15 @@
       <span id="edSizeInfo"></span>
       <span id="edCellInfo"></span>
     </div>
+    <div class="ed-zoom">
+      <button type="button" class="btn-zoom" id="edZoomOut" onclick="stepEditorZoom(-1)" data-i18n-title="zoomOut" title="Loitonna (-)">−</button>
+      <span class="zoom-label" id="edZoomLabel">100%</span>
+      <button type="button" class="btn-zoom" id="edZoomIn" onclick="stepEditorZoom(1)" data-i18n-title="zoomIn" title="Lähennä (+)">+</button>
+      <button type="button" class="btn-small" id="edZoomFit" onclick="fitEditorZoom()" data-i18n="fitWidth">Sovita leveyteen</button>
+      <span class="ed-touch-hint" data-i18n="edTouchHint">Siirrä ja zoomaa kahdella sormella.</span>
+    </div>
     <div class="ed-canvas-wrap" id="edCanvasWrap">
-      <canvas id="edCanvas"></canvas>
+      <div id="edSizer"><canvas id="edCanvas"></canvas></div>
     </div>
     <div class="ed-file">
       <span class="ed-save-status" id="edSaveStatus" aria-live="polite"></span>
@@ -334,6 +342,7 @@
 <script src="js/tracker-radial.js"></script>
 <script src="js/calculator.js"></script>
 <script src="js/editor.js"></script>
+<script src="js/editor-view.js"></script>
 <script src="js/chart-file.js"></script>
 <script src="js/editor-track.js"></script>
 <script src="js/app.js"></script>

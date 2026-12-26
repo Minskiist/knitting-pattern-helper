@@ -16,6 +16,7 @@ js/tracker-session.js  Neulo: muisti (kuva, rajaus, nykyinen kerros) IndexedDB:s
 js/tracker-radial.js   Neulo: keskeltä ulospäin -seuranta (ympyrä/neliö, kerrosrajat, SVG-korostus)
 js/calculator.js    Suunnittele: älykäs laskin
 js/editor.js        Suunnittele: kaavioeditori (canvas, värit, maalaus, täyttö, kumoa)
+js/editor-view.js   Suunnittele: editorin zoom, siirto ja näkyvän osan piirto
 js/chart-file.js    kaavion automaattinen tallennus selaimeen, vienti/tuonti (.json) ja PNG
 js/editor-track.js  Suunnittele → Neulo: editorin kaavio kuvaksi ja suoraan seurantaan ilman rajausta
 js/app.js           välilehdet ja käynnistys (ladataan viimeisenä)
@@ -27,6 +28,7 @@ js/app.js           välilehdet ja käynnistys (ladataan viimeisenä)
 - Ruudukkoseuranta alkaa aina funktiolla `enterGridTracking(opts)` (kuva `imageDataUrl`, rajaus, kerrokset, silmukat). `trackSource` on `file` (ladattu kuva, rajataan) tai `editor` (ei rajausta, "Rajaa uudelleen" piilossa); `trackConstruction` (`round` / `flat`) ohjaa lukusuunnan nuolta (`updateReadDir`). Sessiossa kentät `source` ja `construction`; puuttuva arvo = `file` / `round`.
 - Editorin data: `editor.cells[kerros * silmukat + silmukka]`, jossa silmukka 0 on **oikeanpuoleisin** ja kerros 0 **alin**. Piirrettäessä koordinaatit käännetään.
 - Editorin ruudut voivat olla suorakulmaisia: `editor.cellAspect` on ruudun korkeus / leveys (oletus 1, johdetaan neuletiheydestä: silmukkaa / kerrosta per 10 cm). Piirrä ja osoita ruudut `cellHeight(cs)`-funktion kautta, älä oleta neliötä.
+- Editorin canvas on vain näkyvän alueen kokoinen (`js/editor-view.js`). Muunna osoittimen paikka `cellAt(e)`- tai `chartPoint()`-funktiolla, älä canvasin koosta. `drawEditor()` = koko tai kaavio muuttui, `renderEditorView()` = pelkkä uudelleenpiirto. Zoom ei tallennu kaaviotiedostoon.
 - Paletti on `editor.palette` (`[{hex, name}]`, 2–36 väriä). `PALETTE` on vain oletuspaletti. Käytä `paletteLabel(i)` värin nimeen.
 - `editor.technique` (`knit` / `crochet`) ja `editor.construction` (`round` suljettuna / `flat` tasona) kuuluvat kaavioon ja tallentuvat tiedostoon.
 - Kaaviotiedoston muoto on kuvattu `js/chart-file.js`:n alussa (nyt versio 2, versio 1 luetaan edelleen). Jos muoto muuttuu, nosta `version`-numeroa ja pidä vanhojen tiedostojen avaus toimivana.

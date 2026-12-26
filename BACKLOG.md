@@ -1,6 +1,6 @@
 # Backlog
 
-Ominaisuudet toteutusjärjestyksessä. Jokaisesta tehdään oma GitHub Issue ja oma haara (`feature/...`, `fix/...` tai `refactor/...`). Valmiit: älykäs laskin (#1, #8, #11), kaavioeditori (#2, #19), tallennus (#20, #24), välilehdet (#13), kielivalinta (#6) Neulo-muisti (#27) Neulonta / Virkkaus -valitsin (#41) ja editorista seurantaan (#5).
+Ominaisuudet toteutusjärjestyksessä. Jokaisesta tehdään oma GitHub Issue ja oma haara (`feature/...`, `fix/...` tai `refactor/...`). Valmiit: älykäs laskin (#1, #8, #11), kaavioeditori (#2, #19), tallennus (#20, #24), välilehdet (#13), kielivalinta (#6), Neulo-muisti (#27), Neulonta / Virkkaus -valitsin (#41), editorista seurantaan (#5) ja editorin zoom (#4, osa).
 
 ## Päätökset
 

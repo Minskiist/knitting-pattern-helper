@@ -98,6 +98,7 @@ function loadChart(chart) {
   editor.construction = chart.construction;
   if (editor.color >= editor.palette.length) editor.color = editor.palette.length - 1;
   editor.history = [];
+  resetEditorZoom();
   document.getElementById('edCols').value = chart.cols;
   document.getElementById('edRows').value = chart.rows;
   document.getElementById('edWorkspace').hidden = false;
