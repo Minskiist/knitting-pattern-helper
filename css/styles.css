@@ -865,3 +865,26 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 .run-chip.long { box-shadow: 0 0 0 2px #e08a00; }
 .btn-small.active { background: #7a4f73; color: white; }
 .image-wrapper.radial .runs-overlay { display: none !important; }
+
+/* ── Colours and yarns of the chart ── */
+.color-list-panel { margin-top: 1rem; }
+.cl-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; font-weight: 600; font-size: 0.92rem; color: #5a3d56; }
+.color-list { list-style: none; margin: 0.5rem 0; padding: 0; }
+.color-list li {
+  display: grid;
+  grid-template-columns: 28px 5.5rem 8.5rem minmax(0, 1fr) minmax(0, 1.6fr);
+  align-items: center;
+  gap: 0.4rem 0.7rem;
+  padding: 0.45rem 0;
+  border-top: 1px solid #eee2ea;
+}
+.color-list i { width: 28px; height: 28px; border-radius: 6px; border: 1px solid #cbbfc8; }
+.color-list code { font-size: 0.9rem; user-select: all; }
+.cl-count { font-size: 0.85rem; color: #555; font-variant-numeric: tabular-nums; }
+.color-list input { width: 100%; min-width: 0; padding: 0.4rem 0.6rem; border: 2px solid #ddd; border-radius: 8px; font-size: 1rem; }
+.cl-note { font-size: 0.82rem; color: #6b5568; }
+@media (max-width: 640px) {
+  .color-list li { grid-template-columns: 28px auto minmax(0, 1fr); }
+  .color-list .cl-count { text-align: right; }
+  .color-list input { grid-column: 1 / -1; }
+}

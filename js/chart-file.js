@@ -2,14 +2,14 @@
 // vienti / tuonti tiedostona (.json) ja kuvana (.png).
 // Plain script (no modules / build step). Shares globals with the other files.
 //
-// File format (version 2). Version 1 files are still read (see dataToChart).
+// File format (version 3). Versions 1 and 2 are still read (see dataToChart).
 // {
-//   "app": "knitting-pattern-helper", "version": 2,
+//   "app": "knitting-pattern-helper", "version": 3,
 //   "technique": "knit" | "crochet",
 //   "construction": "round" | "flat",     // in the round / back and forth
 //   "stitches": 88, "rows": 84,
 //   "cellAspect": 0.73,                   // cell height / width (stitches per 10 cm / rows per 10 cm)
-//   "palette": [{ "hex": "#ffffff", "name": null }, ...],   // index → colour, 2–36 entries
+//   "palette": [{ "hex": "#ffffff", "name": null, "yarn": null }, ...],   // index → colour, 2–36 entries
 //   "cells": "0003...",                   // one base36 digit per cell (palette index),
 //                                         // row 1 first, each row from stitch 1 (right) to the left
 //   "savedAt": "2026-11-10T13:00:00.000Z"
@@ -17,12 +17,12 @@
 //
 // Version 1 had no technique / construction / cellAspect, and its palette was
 // always the default one. Reading a v1 file gives the default palette,
-// cellAspect 1, technique "knit" and construction "round". Writing always
-// produces version 2.
+// cellAspect 1, technique "knit" and construction "round". Version 2 had no yarn
+// in the palette. Writing always produces version 3.
 
 const AUTOSAVE_KEY = 'kph-chart';
 const FILE_APP_ID = 'knitting-pattern-helper';
-const FILE_VERSION = 2;
+const FILE_VERSION = 3;
 const TECHNIQUES = ['knit', 'crochet'];
 const CONSTRUCTIONS = ['round', 'flat'];
 const ASPECT_MIN = 0.25, ASPECT_MAX = 4;
@@ -36,24 +36,21 @@ function chartToData() {
     stitches: editor.cols,
     rows: editor.rows,
     cellAspect: editor.cellAspect,
-    palette: editor.palette.map(p => ({ hex: p.hex, name: p.name || null })),
+    palette: editor.palette.map(p => ({ hex: p.hex, name: p.name || null, yarn: p.yarn || null })),
     cells: Array.from(editor.cells, v => v.toString(36)).join(''),
     savedAt: new Date().toISOString(),
   };
 }
 
-// Returns a clean palette [{hex, name}] or null if the data is not a valid palette
+// Returns a clean palette [{hex, name, yarn}] or null if the data is not a valid palette
 function parsePalette(list) {
   if (!Array.isArray(list) || list.length < 2 || list.length > MAX_PALETTE) return null;
   const out = [];
   for (const p of list) {
     if (!p || typeof p.hex !== 'string' || !/^#[0-9a-fA-F]{6}$/.test(p.hex)) return null;
-    let name = null;
-    if (p.name != null) {
-      if (typeof p.name !== 'string') return null;
-      name = p.name.trim().slice(0, 40) || null;
-    }
-    out.push({ hex: p.hex.toLowerCase(), name });
+    if ([p.name, p.yarn].some(v => v != null && typeof v !== 'string')) return null;
+    const text = (v, max) => (v || '').trim().slice(0, max) || null;
+    out.push({ hex: p.hex.toLowerCase(), name: text(p.name, COLOR_NAME_MAX), yarn: text(p.yarn, COLOR_YARN_MAX) });
   }
   return out;
 }
@@ -65,7 +62,7 @@ function dataToChart(d) {
   let palette, cellAspect = 1, technique = 'knit', construction = 'round';
   if (d.version === 1) {
     palette = defaultPalette();
-  } else if (d.version === 2) {
+  } else if (d.version === 2 || d.version === 3) {
     palette = parsePalette(d.palette);
     if (!palette) return null;
     cellAspect = d.cellAspect;
