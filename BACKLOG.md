@@ -87,6 +87,12 @@ Riippumaton vaiheesta 0, joten sen voi tehdä heti.
 ### 3. Editorin zoom (#4, osa) — `feature/editorin-zoom`
 Kuvasta syntyvät kaaviot voivat olla jopa 300 × 300 ruutua, ja nykyinen pienin ruutu on 8 px. Zoom ja siirto ilman sivun vaakavieritystä. "Käännä näkymä" jää #4:ään.
 
+### 3b. Värijaksojen silmukkamäärät seurannassa (#47) — `feature/varijaksot`
+Aktiivisen kerroksen päälle silmukkamäärät värijaksoittain (esim. 2, 1, 5, 1, 3), kuten Rowflow'ssa. Säästää ruutujen laskemisen kirjoneuleessa ja tapestry-virkkauksessa.
+- Luvut lukusuunnassa (oikealta vasemmalle, tasona parilliset kerrokset toisin päin), jakson väri luvun taustalla.
+- Päälle/pois, muistetaan selaimeen. Pitkä jakso (oletus yli 5) merkitään. Vain ruudukkoseuranta.
+- Ensin editorista tulleet kaaviot (tarkka laskenta, kaavion data sessioon), sitten ladatut kuvat (väri ruudun keskeltä rajauksen avulla; epävarma, joten korjausmahdollisuus tai varoitus).
+
 ### 4. Mallitilkku ja langat — `feature/mallitilkku-ja-langat`
 - Tekniikka- ja työtapavalinta laskimeen.
 - Mallitilkun syöttö: mitattu leveys ja korkeus (cm) + silmukat ja kerrokset → 10 cm tiheys.

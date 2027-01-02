@@ -467,6 +467,31 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
   gap: 2rem;
 }
 
+/* ── Note for phone users ──
+   Phone = touch screen that is narrow (upright) or low (sideways). Hidden once dismissed
+   (app.js) and while calibrating / tracking, when #knitIntro is hidden. */
+.phone-note {
+  display: none;
+  position: relative;
+  max-width: 480px;
+  margin: 0 auto 1rem;
+  background: #fff6dc;
+  border: 1px solid #e6d3a0;
+  border-radius: 10px;
+  padding: 0.85rem 2.5rem 0.85rem 1.25rem;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: #555;
+}
+.phone-note strong { display: block; margin-bottom: 0.2rem; color: #5a3d56; }
+.phone-note .welcome-close { font-size: 1rem; padding: 0.4rem 0.6rem; top: 0.3rem; right: 0.3rem; color: #6b5568; }
+@media (pointer: coarse) and (max-width: 600px), (pointer: coarse) and (max-height: 500px) {
+  .phone-note { display: block; }
+}
+@media (max-width: 520px) { .phone-note { margin-left: 1rem; margin-right: 1rem; } }
+.phone-note-off .phone-note,
+#knitIntro[hidden] + .phone-note { display: none; }
+
 /* ── Welcome banner ── */
 .welcome {
   position: relative;
@@ -802,3 +827,41 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
   .ic-work { grid-template-columns: minmax(0, 1fr); }
   .ic-fields { grid-template-columns: 1fr 1fr; }
 }
+
+/* ── Stitch counts per colour run on the active row ── */
+.runs-overlay {
+  position: absolute;
+  display: none;
+  pointer-events: none;
+  transition: top 0.18s ease;
+}
+.run-chip {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  padding: 0 0.15em;
+  box-sizing: border-box;
+  text-align: center;
+  font-weight: 700;
+  line-height: 1.35;
+  border: 1.5px solid;
+  border-radius: 0.4em;
+  white-space: nowrap;
+}
+.run-chip.unsure { border-style: dashed; border-width: 2px; }
+.runs-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.5rem;
+  padding: 0.4rem 1rem;
+  background: #f0eaf4;
+  border-bottom: 1px solid #d4c0d0;
+  font-size: 0.85rem;
+}
+.runs-bar select { padding: 0.25rem 0.4rem; border: 1px solid #c9b3c4; border-radius: 6px; font-size: 0.85rem; background: white; }
+.runs-note { flex: 1 1 14rem; min-width: 0; color: #555; }
+.runs-note.warn { color: #a33a00; font-weight: 600; }
+.run-chip.long { box-shadow: 0 0 0 2px #e08a00; }
+.btn-small.active { background: #7a4f73; color: white; }
+.image-wrapper.radial .runs-overlay { display: none !important; }

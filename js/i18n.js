@@ -62,6 +62,8 @@ const I18N = {
     importInvalid: 'Tiedostoa ei voitu avata. Valitse tällä sovelluksella tallennettu kaaviotiedosto (.json).',
     fileBaseName: 'neulekaavio',
     dismiss: 'Sulje',
+    phoneNoteTitle: 'Käytätkö puhelinta?',
+    phoneNoteText: 'Kaavion rajaaminen ja piirtäminen on helpointa tabletilla tai tietokoneella. Kerrosten seuranta toimii myös puhelimella, kun pidät sen pystyasennossa.',
     welcomeTitle: 'Tervetuloa!',
     welcome1: 'Lataa kaavion kuva ja valitse lukusuunta',
     welcome2: 'Vedä sininen laatikko kaavion päälle ja anna kerrosten määrä',
@@ -123,6 +125,13 @@ const I18N = {
     calcTotal: 'Kaaviossa on noin {n} neulottavaa silmukkaa.',
     calcPattern: 'Kuvio',
     calcMethod: 'Neulontatapa',
+    runsToggle: 'Jaksot',
+    runColorsLabel: 'Värejä:',
+    runColorsAuto: 'Automaattinen',
+    runsFromImage: 'Silmukat laskettu kuvasta, {n} väriä.',
+    runsSomeUnsure: 'Silmukat laskettu kuvasta, {n} väriä. Katkoviiva = epävarma väri, tarkista kaaviosta.',
+    runsOneColor: 'Kuvasta löytyi vain yksi väri, joten silmukkamääriä ei näytetä.',
+    runsCheckArea: 'Moni ruutu jäi epävarmaksi. Tarkista rajaus sekä silmukka- ja kerrosmäärä.',
     constructionLabel: 'Työtapa',
     readRtl: '← Luetaan oikealta vasemmalle',
     readLtr: 'Luetaan vasemmalta oikealle →',
@@ -214,6 +223,8 @@ const I18N = {
     importInvalid: 'Could not open the file. Choose a chart file (.json) saved with this app.',
     fileBaseName: 'knitting-chart',
     dismiss: 'Dismiss',
+    phoneNoteTitle: 'Using a phone?',
+    phoneNoteText: 'Marking the chart area and drawing are easiest on a tablet or computer. Following rows also works on a phone when you hold it upright.',
     welcomeTitle: 'Welcome!',
     welcome1: 'Upload your chart image and pick a reading direction',
     welcome2: 'Drag the blue box to cover the chart area and enter your row count',
@@ -275,6 +286,13 @@ const I18N = {
     calcTotal: 'This chart has about {n} stitches to knit.',
     calcPattern: 'Pattern',
     calcMethod: 'Knitting method',
+    runsToggle: 'Runs',
+    runColorsLabel: 'Colours:',
+    runColorsAuto: 'Automatic',
+    runsFromImage: 'Stitches counted from the image, {n} colours.',
+    runsSomeUnsure: 'Stitches counted from the image, {n} colours. Dashed = unsure colour, check the chart.',
+    runsOneColor: 'Only one colour was found in the image, so stitch counts are not shown.',
+    runsCheckArea: 'Many squares are unsure. Check the chart area and the stitch and row counts.',
     constructionLabel: 'Work method',
     readRtl: '← Read right to left',
     readLtr: 'Read left to right →',
@@ -355,6 +373,7 @@ function applyTranslations() {
   updateCalculator();
   updateEditorUI();
   if (document.getElementById('viewer').style.display === 'flex') updateHighlight();
+  updateRunsBar();
   updateResumeButton();
   if (typeof refreshRadialLabels === 'function') refreshRadialLabels();
 }
