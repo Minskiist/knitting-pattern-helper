@@ -170,6 +170,19 @@
     <button class="btn-small" onclick="backToSetup()" data-i18n="changeChart">Change chart</button>
   </div>
 
+  <div class="runs-bar" id="runsBar" hidden>
+    <label for="runColors" data-i18n="runColorsLabel">Värejä:</label>
+    <select id="runColors" onchange="setRunColors(this.value)">
+        <option value="0" data-i18n="runColorsAuto">Automaattinen</option>
+        <option value="2">2</option>
+        <option value="3">3</option>
+        <option value="4">4</option>
+        <option value="5">5</option>
+        <option value="6">6</option>
+    </select>
+    <span class="runs-note" id="runsNote" aria-live="polite"></span>
+  </div>
+
   <div class="image-container" id="imageContainer">
     <div class="image-wrapper" id="imageWrapper">
       <img id="chartImg" data-i18n-alt="chartAlt" alt="Knitting chart">
@@ -357,6 +370,7 @@
 <script src="js/tracker-session.js"></script>
 <script src="js/tracker-radial.js"></script>
 <script src="js/tracker-runs.js"></script>
+<script src="js/tracker-colors.js"></script>
 <script src="js/calculator.js"></script>
 <script src="js/editor.js"></script>
 <script src="js/editor-view.js"></script>

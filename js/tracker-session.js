@@ -18,6 +18,7 @@
 //   (radial: rows = number of rings, cols is not used)
 //   source: "file" | "editor",                    // missing = "file"; editor = drawn in the chart editor (no calibration)
 //   runData: {cols, rows, cells (base36), palette: [hex]} | null,   // editor charts only: cell colours for the stitch counts
+//   runColors: 0 | 2–6,                           // uploaded charts only: number of colours for the stitch counts, 0 / missing = automatic
 //   construction: "round" | "flat",               // missing = "round"; decides the reading-direction arrow
 //   currentRow: 0,
 //   stage: "setup" | "calib" | "knit"
@@ -140,6 +141,7 @@ async function resumeTrackerSession(s) {
     totalCols  = Math.max(1, s.cols || 10);
     currentRow = Math.min(Math.max(0, s.currentRow || 0), totalRows - 1);
     await Promise.all([loadImageInto(chartImg, imageDataUrl), loadImageInto(chartImgSharp, imageDataUrl)]);
+    readImageRuns();
     document.getElementById('calibPanel').style.display = 'none';
     document.getElementById('viewer').style.display = 'flex';
   } else {

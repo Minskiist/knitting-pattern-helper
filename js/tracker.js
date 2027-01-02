@@ -91,7 +91,7 @@ function loadForCalibration() {
           image: imageDataUrl, fileName: file.name, direction,
           mode: trackMode, shape: radialShape, radial: null,
           radialDraft: trackMode === 'radial' ? cloneRadialGeom(radialGeom) : null,
-          source: 'file', construction: trackConstruction, runData: null,
+          source: 'file', construction: trackConstruction, runData: null, runColors: 0,
           calib: null, draft: trackMode === 'radial' ? null : selRectFractions(), currentRow: 0, stage: 'calib',
           rows: Math.max(1, parseInt(document.getElementById('calibRowCount').value) || 20),
           cols: Math.max(1, parseInt(document.getElementById('calibColCount').value) || 10),
@@ -280,6 +280,7 @@ function enterGridTracking(opts) {
   const go = () => {
     document.getElementById('calibPanel').style.display = 'none';
     document.getElementById('viewer').style.display = 'flex';
+    readImageRuns();
     resetZoom();
   };
 
