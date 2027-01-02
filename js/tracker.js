@@ -64,6 +64,7 @@ function loadForCalibration() {
   reader.onload = e => {
     imageDataUrl = e.target.result;
     setTrackSource('file');
+    setRunData(null);
 
     // Pre-cache image for canvas drawing
     cachedImg = new Image();
@@ -90,7 +91,7 @@ function loadForCalibration() {
           image: imageDataUrl, fileName: file.name, direction,
           mode: trackMode, shape: radialShape, radial: null,
           radialDraft: trackMode === 'radial' ? cloneRadialGeom(radialGeom) : null,
-          source: 'file', construction: trackConstruction,
+          source: 'file', construction: trackConstruction, runData: null,
           calib: null, draft: trackMode === 'radial' ? null : selRectFractions(), currentRow: 0, stage: 'calib',
           rows: Math.max(1, parseInt(document.getElementById('calibRowCount').value) || 20),
           cols: Math.max(1, parseInt(document.getElementById('calibColCount').value) || 10),
@@ -265,9 +266,11 @@ function enterGridTracking(opts) {
   totalRows  = opts.rows;
   totalCols  = opts.cols;
   setTrackSource((opts.session && opts.session.source) || 'file');
+  setRunData(opts.runData || null);
   saveTrackerSession({
     ...(opts.session || {}),
     mode: 'grid', radial: null, radialDraft: null, calib: calibData, draft: null,
+    runData: opts.runData ? packRunData(opts.runData) : null,
     rows: totalRows, cols: totalCols, currentRow, stage: 'knit',
   });
 
@@ -337,7 +340,7 @@ function applyZoom() {
 
 // ── Row highlight ─────────────────────────────────────────────────────────
 function updateHighlight() {
-  if (trackMode === 'radial') { drawRadialRing(); updateRowInfo(); return; }
+  if (trackMode === 'radial') { clearRuns(); drawRadialRing(); updateRowInfo(); return; }
   const imgW = chartImg.clientWidth;
   const imgH = chartImg.clientHeight;
   if (!imgW || !imgH) return;
@@ -364,6 +367,7 @@ function updateHighlight() {
 
   // Zoomed canvas overlay on active row
   drawZoomCanvas(areaLeft, areaTop, areaW, areaH, rowTop, rowH);
+  drawRuns(areaLeft, areaW, rowTop, rowH);
 
   updateRowInfo();
 }

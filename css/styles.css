@@ -751,3 +751,27 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
   .nav-bar { column-gap: 0.75rem; }
   .btn-nav { padding-left: 1.2rem; padding-right: 1.2rem; min-width: 0; }
 }
+
+/* ── Stitch counts per colour run on the active row ── */
+.runs-overlay {
+  position: absolute;
+  display: none;
+  pointer-events: none;
+  transition: top 0.18s ease;
+}
+.run-chip {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  padding: 0 0.15em;
+  box-sizing: border-box;
+  text-align: center;
+  font-weight: 700;
+  line-height: 1.35;
+  border: 1.5px solid;
+  border-radius: 0.4em;
+  white-space: nowrap;
+}
+.run-chip.long { box-shadow: 0 0 0 2px #e08a00; }
+.btn-small.active { background: #7a4f73; color: white; }
+.image-wrapper.radial .runs-overlay { display: none !important; }

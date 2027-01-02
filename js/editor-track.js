@@ -52,6 +52,7 @@ function trackEditorChart() {
 
   cachedImg.onload = () => enterGridTracking({
     calib, rows: editor.rows, cols: editor.cols, keepRow: false,
+    runData: { cols: editor.cols, rows: editor.rows, cells: Uint8Array.from(editor.cells), palette: editor.palette.map(p => p.hex.toLowerCase()) },
     session: {
       image: imageDataUrl, fileName: chartFileName('png'), direction: 'bottom-up',
       source: 'editor', construction: trackConstruction,

@@ -165,6 +165,7 @@
       <div class="progress-fill" id="progressFill" style="width:0%"></div>
     </div>
     <div class="toolbar-sep"></div>
+    <button class="btn-small" id="btnRuns" onclick="toggleRuns()" aria-pressed="true" data-i18n="runsToggle" hidden>Jaksot</button>
     <button class="btn-small" id="btnRecalibrate" onclick="backToCalib()" data-i18n="recalibrate">Recalibrate</button>
     <button class="btn-small" onclick="backToSetup()" data-i18n="changeChart">Change chart</button>
   </div>
@@ -175,6 +176,7 @@
       <img id="chartImgSharp" alt="">
       <div class="highlight" id="highlight"></div>
       <canvas id="zoomCanvas"></canvas>
+      <div class="runs-overlay" id="runsOverlay" aria-hidden="true"></div>
       <svg id="radialView" class="radial-view" aria-hidden="true"></svg>
     </div>
   </div>
@@ -354,6 +356,7 @@
 <script src="js/tracker.js"></script>
 <script src="js/tracker-session.js"></script>
 <script src="js/tracker-radial.js"></script>
+<script src="js/tracker-runs.js"></script>
 <script src="js/calculator.js"></script>
 <script src="js/editor.js"></script>
 <script src="js/editor-view.js"></script>

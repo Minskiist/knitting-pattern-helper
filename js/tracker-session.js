@@ -17,6 +17,7 @@
 //   radialDraft: {cx, cy, r, bounds} | null,      // radial only: rings while calibrating
 //   (radial: rows = number of rings, cols is not used)
 //   source: "file" | "editor",                    // missing = "file"; editor = drawn in the chart editor (no calibration)
+//   runData: {cols, rows, cells (base36), palette: [hex]} | null,   // editor charts only: cell colours for the stitch counts
 //   construction: "round" | "flat",               // missing = "round"; decides the reading-direction arrow
 //   currentRow: 0,
 //   stage: "setup" | "calib" | "knit"
@@ -117,6 +118,7 @@ async function resumeTrackerSession(s) {
   setDirection(s.direction === 'top-down' ? 'top-down' : 'bottom-up');
   setTrackConstruction(s.construction);
   setTrackSource(s.source);
+  setRunData(unpackRunData(s.runData));
   trackMode = s.mode === 'radial' ? 'radial' : 'grid';
   radialShape = s.shape === 'square' ? 'square' : 'circle';
   applyTrackModeUI();
