@@ -30,6 +30,16 @@ function updateHeaderHeight() {
 }
 window.addEventListener('resize', updateHeaderHeight);
 
+// ── Note for phone users ────────────────────────────────────────────────────
+// CSS decides whether the device is a phone; dismissing is remembered in this browser.
+function dismissPhoneNote() {
+  document.documentElement.classList.add('phone-note-off');
+  try { localStorage.setItem('kph-phone-note', 'off'); } catch (e) { /* ignore */ }
+}
+try {
+  if (localStorage.getItem('kph-phone-note') === 'off') dismissPhoneNote();
+} catch (e) { /* ignore */ }
+
 // ── Start ───────────────────────────────────────────────────────────────────
 lang = detectLanguage();
 technique = detectTechnique();
