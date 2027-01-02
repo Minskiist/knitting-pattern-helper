@@ -4,7 +4,8 @@
 // Charts drawn in the editor carry their cell data into the tracker (trackRunData), so the
 // runs of same-coloured stitches on the active row can be counted exactly, e.g. 2 1 5 1 3.
 // The numbers sit over the stitches they belong to, so reading direction follows the chart.
-// Charts from uploaded images have no cell data (yet): the button is hidden for them.
+// For uploaded images the cells are read from the picture (tracker-colors.js); then the data also has
+// fromImage: true and unsure: [bool], and runs with an unsure stitch get a dashed edge.
 
 const RUNS_KEY = 'kph-runs';
 const RUN_LONG = 5;          // a run longer than this is marked (float warning threshold)
@@ -42,10 +43,11 @@ function setRunData(d) {
   btn.classList.toggle('active', showRuns);
   btn.setAttribute('aria-pressed', showRuns);
   if (!d) clearRuns();
+  updateRunsBar();
 }
 
 // Runs of the given row (0 = first row worked) from left to right as seen in the chart:
-// [{start, len, color}], start = number of stitches to the left of the run
+// [{start, len, color, unsure}], start = number of stitches to the left of the run
 function rowRuns(rowIdx) {
   const d = trackRunData;
   const runs = [];
@@ -55,7 +57,8 @@ function rowRuns(rowIdx) {
     const color = d.cells[rowIdx * d.cols + (d.cols - 1 - x)];   // stitch 0 is the rightmost
     let len = 1;
     while (x + len < d.cols && d.cells[rowIdx * d.cols + (d.cols - 1 - x - len)] === color) len++;
-    runs.push({ start: x, len, color });
+    const first = rowIdx * d.cols + (d.cols - x - len);
+    runs.push({ start: x, len, color, unsure: !!d.unsure && d.unsure.slice(first, first + len).includes(true) });
     x += len;
   }
   return runs;
@@ -77,7 +80,7 @@ function clearRuns() {
 // Called from updateHighlight() with the pixel geometry of the active row
 function drawRuns(areaLeft, areaW, rowTop, rowH) {
   const el = document.getElementById('runsOverlay');
-  if (!showRuns || !trackRunData || trackMode !== 'grid' || currentRow >= trackRunData.rows) { clearRuns(); return; }
+  if (!showRuns || !trackRunData || trackMode !== 'grid' || currentRow >= trackRunData.rows || trackRunData.palette.length < 2) { clearRuns(); return; }
   const d = trackRunData;
   const cellW = areaW / d.cols;
   // Too small to read: show nothing rather than a partial set of numbers (zoom in to see them)
@@ -96,7 +99,7 @@ function drawRuns(areaLeft, areaW, rowTop, rowH) {
     const fs = Math.max(RUN_MIN_FONT, Math.min(baseFont, (r.len * cellW * 0.95 - 3) / (digits * 0.6 + 0.3)));   // fits its run, never below the minimum
     const hex = d.palette[r.color];
     const chip = document.createElement('span');
-    chip.className = 'run-chip' + (r.len > RUN_LONG ? ' long' : '');
+    chip.className = 'run-chip' + (r.len > RUN_LONG ? ' long' : '') + (r.unsure ? ' unsure' : '');
     chip.textContent = r.len;
     chip.style.left = ((r.start + r.len / 2) / d.cols * 100) + '%';
     chip.style.fontSize = fs + 'px';
@@ -115,5 +118,6 @@ function toggleRuns() {
   const btn = document.getElementById('btnRuns');
   btn.classList.toggle('active', showRuns);
   btn.setAttribute('aria-pressed', showRuns);
+  updateRunsBar();
   if (document.getElementById('viewer').style.display === 'flex') updateHighlight();
 }

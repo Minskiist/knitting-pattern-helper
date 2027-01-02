@@ -107,6 +107,12 @@ const I18N = {
     calcPattern: 'Kuvio',
     calcMethod: 'Neulontatapa',
     runsToggle: 'Jaksot',
+    runColorsLabel: 'Värejä:',
+    runColorsAuto: 'Automaattinen',
+    runsFromImage: 'Silmukat laskettu kuvasta, {n} väriä.',
+    runsSomeUnsure: 'Silmukat laskettu kuvasta, {n} väriä. Katkoviiva = epävarma väri, tarkista kaaviosta.',
+    runsOneColor: 'Kuvasta löytyi vain yksi väri, joten silmukkamääriä ei näytetä.',
+    runsCheckArea: 'Moni ruutu jäi epävarmaksi. Tarkista rajaus sekä silmukka- ja kerrosmäärä.',
     constructionLabel: 'Työtapa',
     readRtl: '← Luetaan oikealta vasemmalle',
     readLtr: 'Luetaan vasemmalta oikealle →',
@@ -243,6 +249,12 @@ const I18N = {
     calcPattern: 'Pattern',
     calcMethod: 'Knitting method',
     runsToggle: 'Runs',
+    runColorsLabel: 'Colours:',
+    runColorsAuto: 'Automatic',
+    runsFromImage: 'Stitches counted from the image, {n} colours.',
+    runsSomeUnsure: 'Stitches counted from the image, {n} colours. Dashed = unsure colour, check the chart.',
+    runsOneColor: 'Only one colour was found in the image, so stitch counts are not shown.',
+    runsCheckArea: 'Many squares are unsure. Check the chart area and the stitch and row counts.',
     constructionLabel: 'Work method',
     readRtl: '← Read right to left',
     readLtr: 'Read left to right →',
@@ -323,6 +335,7 @@ function applyTranslations() {
   updateCalculator();
   updateEditorUI();
   if (document.getElementById('viewer').style.display === 'flex') updateHighlight();
+  updateRunsBar();
   updateResumeButton();
   if (typeof refreshRadialLabels === 'function') refreshRadialLabels();
 }
