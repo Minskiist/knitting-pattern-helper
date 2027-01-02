@@ -752,6 +752,82 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
   .btn-nav { padding-left: 1.2rem; padding-right: 1.2rem; min-width: 0; }
 }
 
+/* ── Chart from a picture ── */
+.ic-picker { max-width: 480px; }
+.ic-work { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 2rem; }
+.ic-settings { grid-column: 1 / -1; }
+.ic-help { font-size: 0.85rem; color: #6b5568; line-height: 1.5; margin-bottom: 0.6rem; }
+.ic-stage {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  margin-bottom: 0.6rem;
+  touch-action: none;
+  cursor: crosshair;
+  user-select: none;
+}
+.ic-stage canvas { display: block; max-width: 100%; max-height: 60vh; }
+.ic-crop {
+  --hs: min(20px, var(--room, 20px));     /* grab area of a handle */
+  position: absolute;
+  box-sizing: border-box;
+  border: 2px solid #4fc3f7;
+  outline: 1px solid rgba(0, 0, 0, 0.55);
+  cursor: move;
+}
+.ic-handle {
+  --out: calc(var(--hs) / -2 - 1px);
+  position: absolute;
+  width: var(--hs); height: var(--hs);
+  display: flex; align-items: center; justify-content: center;
+}
+.ic-handle[data-dir="n"], .ic-handle[data-dir="s"] { left: 0; width: 100%; cursor: ns-resize; }
+.ic-handle[data-dir="e"], .ic-handle[data-dir="w"] { top: 0; height: 100%; cursor: ew-resize; }
+.ic-handle[data-dir^="n"] { top: var(--out); }
+.ic-handle[data-dir^="s"] { bottom: var(--out); }
+.ic-handle[data-dir$="w"] { left: var(--out); }
+.ic-handle[data-dir$="e"] { right: var(--out); }
+.ic-handle[data-dir="nw"], .ic-handle[data-dir="se"] { cursor: nwse-resize; }
+.ic-handle[data-dir="ne"], .ic-handle[data-dir="sw"] { cursor: nesw-resize; }
+.ic-handle[data-dir="nw"]::after, .ic-handle[data-dir="ne"]::after,
+.ic-handle[data-dir="se"]::after, .ic-handle[data-dir="sw"]::after {
+  content: '';
+  width: 11px; height: 11px;
+  box-sizing: border-box;
+  background: white;
+  border: 2px solid #4fc3f7;
+  border-radius: 2px;
+}
+@media (pointer: coarse) { .ic-crop { --hs: min(44px, var(--room, 44px)); } }
+.ic-preview {
+  display: block;
+  max-width: 100%;
+  max-height: 60vh;
+  min-width: min(100%, 220px);
+  border: 1px solid #cbbfc8;
+}
+.ic-size { margin-top: 0.6rem; font-weight: 600; font-size: 0.92rem; color: #5a3d56; }
+.ic-palette { display: flex; flex-wrap: wrap; gap: 0.4rem 0.9rem; margin-top: 0.5rem; font-size: 0.85rem; color: #555; }
+.ic-color { display: inline-flex; align-items: center; gap: 0.35rem; }
+.ic-color i { width: 20px; height: 20px; border-radius: 4px; border: 1px solid #cbbfc8; }
+.ic-notes {
+  margin-top: 0.7rem;
+  padding: 0.6rem 0.8rem 0.6rem 1.8rem;
+  background: #fff6dc;
+  border: 1px solid #e6d3a0;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: #555;
+}
+.ic-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.9rem 1rem; align-items: end; margin-bottom: 0.9rem; }
+.ic-fields .field { margin-bottom: 0; }
+.ic-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.5rem; }
+@media (max-width: 640px) {
+  .ic-work { grid-template-columns: minmax(0, 1fr); }
+  .ic-fields { grid-template-columns: 1fr 1fr; }
+}
+
 /* ── Stitch counts per colour run on the active row ── */
 .runs-overlay {
   position: absolute;

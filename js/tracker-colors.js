@@ -14,16 +14,7 @@ const UNSURE_MANY = 0.08;      // more unsure stitches than this: the area or co
 
 let imageCells = null;         // {cols, rows, lab: [[L,a,b]], rgb: [[r,g,b]], split: [bool]} | null, read from the picture
 
-function cellLab(r, g, b) {
-  const lin = v => { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
-  const f = v => v > 0.008856 ? Math.cbrt(v) : 7.787 * v + 16 / 116;
-  r = lin(r); g = lin(g); b = lin(b);
-  const x = f((0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.95047);
-  const y = f(0.2126 * r + 0.7152 * g + 0.0722 * b);
-  const z = f((0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.08883);
-  return [116 * y - 16, 500 * (x - y), 200 * (y - z)];
-}
-
+// rgbToLab() is in quantize.js
 function cellDist(p, q) {
   return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
 }
@@ -56,7 +47,7 @@ function readImageCells(img, calib, cols, rows, bottomUp) {
     return px.slice(0, k).sort()[k >> 1];
   });
   const tx = Math.max(1, Math.floor((sx - 2 * mx) / 3)), ty = Math.max(1, Math.floor((sy - 2 * my) / 3));
-  const differ = (p, q) => cellDist(cellLab(...p), cellLab(...q)) > COLOR_SAME;
+  const differ = (p, q) => cellDist(rgbToLab(...p), rgbToLab(...q)) > COLOR_SAME;
   const out = { cols, rows, lab: new Array(cols * rows), rgb: new Array(cols * rows), split: new Array(cols * rows) };
   for (let y = 0; y < rows; y++) {
     const data = ctx.getImageData(0, y * sy, canvas.width, sy).data;
@@ -66,7 +57,7 @@ function readImageCells(img, calib, cols, rows, bottomUp) {
       const rgb = part(mx, sx - mx, my, sy - my);
       const at = row * cols + (cols - 1 - x);
       out.rgb[at] = rgb;
-      out.lab[at] = cellLab(...rgb);
+      out.lab[at] = rgbToLab(...rgb);
       out.split[at] = differ(part(mx, mx + tx, my, sy - my), part(sx - mx - tx, sx - mx, my, sy - my))
         || differ(part(mx, sx - mx, my, my + ty), part(mx, sx - mx, sy - my - ty, sy - my));
     }
