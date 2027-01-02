@@ -467,6 +467,31 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
   gap: 2rem;
 }
 
+/* ── Note for phone users ──
+   Phone = touch screen that is narrow (upright) or low (sideways). Hidden once dismissed
+   (app.js) and while calibrating / tracking, when #knitIntro is hidden. */
+.phone-note {
+  display: none;
+  position: relative;
+  max-width: 480px;
+  margin: 0 auto 1rem;
+  background: #fff6dc;
+  border: 1px solid #e6d3a0;
+  border-radius: 10px;
+  padding: 0.85rem 2.5rem 0.85rem 1.25rem;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: #555;
+}
+.phone-note strong { display: block; margin-bottom: 0.2rem; color: #5a3d56; }
+.phone-note .welcome-close { font-size: 1rem; padding: 0.4rem 0.6rem; top: 0.3rem; right: 0.3rem; color: #6b5568; }
+@media (pointer: coarse) and (max-width: 600px), (pointer: coarse) and (max-height: 500px) {
+  .phone-note { display: block; }
+}
+@media (max-width: 520px) { .phone-note { margin-left: 1rem; margin-right: 1rem; } }
+.phone-note-off .phone-note,
+#knitIntro[hidden] + .phone-note { display: none; }
+
 /* ── Welcome banner ── */
 .welcome {
   position: relative;
