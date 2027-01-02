@@ -18,12 +18,13 @@ const PALETTE = [
 ];
 
 // PALETTE is only the default palette. The chart's actual palette lives in
-// editor.palette: [{ hex, name }]. `name` is null for the default colours,
-// whose label comes from the I18N key (see paletteLabel).
+// editor.palette: [{ hex, name, yarn }]. `name` is null until the user names the colour; the
+// default colours then get their label from the I18N key (see paletteLabel). `yarn` is free
+// text or null (color-list.js).
 const MAX_PALETTE = 36;   // one base36 digit per cell in the chart file
 
 function defaultPalette() {
-  return PALETTE.map(p => ({ hex: p.hex, name: null }));
+  return PALETTE.map(p => ({ hex: p.hex, name: null, yarn: null }));
 }
 
 function paletteLabel(i) {
@@ -118,6 +119,7 @@ function makeChartFromCalculator() {
 function drawEditor() {
   if (!editor.cells) return;
   if (layoutEditorView()) renderEditorView();
+  updateColorList();
   if (typeof scheduleAutosave === 'function') scheduleAutosave();
 }
 
@@ -256,6 +258,7 @@ edCanvas.addEventListener('pointermove', e => {
 const stopPainting = () => {
   if (!editor.painting) return;
   editor.painting = false;
+  updateColorList();
   // Drop the history entry if the stroke changed nothing
   const last = editor.history[editor.history.length - 1];
   if (last && last.every((v, i) => v === editor.cells[i])) { editor.history.pop(); updateEditorUI(); }
@@ -340,6 +343,7 @@ function updateEditorUI() {
   document.getElementById('edUndo').disabled = editor.history.length === 0;
   const size = document.getElementById('edSizeInfo');
   size.textContent = editor.cells ? t('edSizeInfo').replace('{s}', editor.cols).replace('{r}', editor.rows) : '';
+  updateColorList();
   if (typeof setSaveStatus === 'function') setSaveStatus(saveStatusKey);
   const btn = document.getElementById('calcMakeChart');
   if (btn) btn.disabled = chosenSt == null || chosenRow == null;

@@ -113,7 +113,7 @@ Aktiivisen kerroksen päälle silmukkamäärät värijaksoittain (esim. 2, 1, 5,
 `validateChart()` myös käsin muokatulle kaaviolle: korostaa kerrokset, joissa on liikaa värejä tai liian pitkiä langanjuoksuja.
 
 ### 7. Paletti ja langat (#29, osa) — `feature/paletti-ja-langat`
-Värien nimeäminen ja vaihto omiksi lankaväreiksi, värien yhdistäminen, "korvaa väri kaikkialta", pipetti.
+Tehty (`feature/varilista`): värilista, jossa värien määrä, koodit, silmukat sekä kentät värin nimelle ja langalle. Jäljellä: värien vaihto omiksi lankaväreiksi, värien yhdistäminen, "korvaa väri kaikkialta", pipetti.
 
 ### 8. Menekkiarvio — `feature/menekkiarvio`
 Tilkun paino ja silmukkamäärä → g / silmukka. Tulos: kokonaismenekki grammoina ja metreinä sekä arvio väreittäin.
