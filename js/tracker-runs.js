@@ -8,7 +8,7 @@
 // fromImage: true and unsure: [bool], and runs with an unsure stitch get a dashed edge.
 
 const RUNS_KEY = 'kph-runs';
-const RUN_LONG = 5;          // a run longer than this is marked (float warning threshold)
+const RUN_LONG = 5;          // knitting: a longer run is marked (float warning threshold); crochet has no floats
 const RUN_MIN_FONT = 7;      // px; numbers are never drawn smaller, and not at all when a stitch is narrower than this
 
 let trackRunData = null;     // {cols, rows, cells: Uint8Array (row * cols + stitch), palette: ['#rrggbb', ...]} | null
@@ -99,7 +99,7 @@ function drawRuns(areaLeft, areaW, rowTop, rowH) {
     const fs = Math.max(RUN_MIN_FONT, Math.min(baseFont, (r.len * cellW * 0.95 - 3) / (digits * 0.6 + 0.3)));   // fits its run, never below the minimum
     const hex = d.palette[r.color];
     const chip = document.createElement('span');
-    chip.className = 'run-chip' + (r.len > RUN_LONG ? ' long' : '') + (r.unsure ? ' unsure' : '');
+    chip.className = 'run-chip' + (technique !== 'crochet' && r.len > RUN_LONG ? ' long' : '') + (r.unsure ? ' unsure' : '');
     chip.textContent = r.len;
     chip.style.left = ((r.start + r.len / 2) / d.cols * 100) + '%';
     chip.style.fontSize = fs + 'px';
