@@ -14,6 +14,7 @@ js/technique.js     Neulonta / Virkkaus -valitsin (`technique`, muisti selaimess
 js/tracker.js       Neulo: lataus, rajaus, seuranta, näppäinkomennot
 js/tracker-session.js  Neulo: muisti (kuva, rajaus, nykyinen kerros) IndexedDB:ssä
 js/tracker-radial.js   Neulo: keskeltä ulospäin -seuranta (ympyrä/neliö, kerrosrajat, SVG-korostus)
+js/tracker-runs.js     Neulo: silmukkamäärät värijaksoittain aktiivisella kerroksella (vain editorista tulleet kaaviot)
 js/calculator.js    Suunnittele: älykäs laskin
 js/editor.js        Suunnittele: kaavioeditori (canvas, värit, maalaus, täyttö, kumoa)
 js/editor-view.js   Suunnittele: editorin zoom, siirto ja näkyvän osan piirto
@@ -26,6 +27,7 @@ js/app.js           välilehdet ja käynnistys (ladataan viimeisenä)
 - Uusi iso osa saa oman tiedostonsa `js/`-kansioon.
 - Neulon seurantatila on `trackMode` (`grid` ruudukko / `radial` keskeltä ulospäin). Säteittäisessä tilassa geometria on `radialGeom` (`cx, cy, r` kuvan osuuksina, `bounds` = kerrosrajat osuuksina r:stä); kerros 1 on keskimmäinen. Tallennuksessa `mode`, `shape`, `radial`, `radialDraft`; puuttuva `mode` tulkitaan ruudukoksi.
 - Ruudukkoseuranta alkaa aina funktiolla `enterGridTracking(opts)` (kuva `imageDataUrl`, rajaus, kerrokset, silmukat). `trackSource` on `file` (ladattu kuva, rajataan) tai `editor` (ei rajausta, "Rajaa uudelleen" piilossa); `trackConstruction` (`round` / `flat`) ohjaa lukusuunnan nuolta (`updateReadDir`). Sessiossa kentät `source` ja `construction`; puuttuva arvo = `file` / `round`.
+- Editorista tulleessa seurannassa on `trackRunData` (`cols, rows, cells, palette`), josta `tracker-runs.js` laskee värijaksot (`rowRuns`) ja piirtää luvut korostetun kerroksen päälle. Sessiossa `runData` (pakattu `packRunData`, luku `unpackRunData`); ladatuilla kuvilla `null`, jolloin Jaksot-nappi on piilossa.
 - Editorin data: `editor.cells[kerros * silmukat + silmukka]`, jossa silmukka 0 on **oikeanpuoleisin** ja kerros 0 **alin**. Piirrettäessä koordinaatit käännetään.
 - Editorin ruudut voivat olla suorakulmaisia: `editor.cellAspect` on ruudun korkeus / leveys (oletus 1, johdetaan neuletiheydestä: silmukkaa / kerrosta per 10 cm). Piirrä ja osoita ruudut `cellHeight(cs)`-funktion kautta, älä oleta neliötä.
 - Editorin canvas on vain näkyvän alueen kokoinen (`js/editor-view.js`). Muunna osoittimen paikka `cellAt(e)`- tai `chartPoint()`-funktiolla, älä canvasin koosta. `drawEditor()` = koko tai kaavio muuttui, `renderEditorView()` = pelkkä uudelleenpiirto. Zoom ei tallennu kaaviotiedostoon.
